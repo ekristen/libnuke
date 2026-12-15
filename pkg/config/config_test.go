@@ -13,6 +13,14 @@ import (
 	"github.com/ekristen/libnuke/pkg/errors"
 )
 
+const (
+	testExampleConfigPath = "testdata/example.yaml"
+	testIAMRole           = "IAMRole"
+	testValue             = "test"
+	testValue2            = "test2"
+	testDeprecatedIamRole = "IamRole"
+)
+
 func init() {
 	if flag.Lookup("test.v") != nil {
 		logrus.SetOutput(io.Discard)
@@ -23,7 +31,7 @@ func init() {
 
 func TestNew(t *testing.T) {
 	opts := Options{
-		Path: "testdata/example.yaml",
+		Path: testExampleConfigPath,
 	}
 	c, err := New(opts)
 	assert.NoError(t, err)
@@ -32,8 +40,8 @@ func TestNew(t *testing.T) {
 
 func TestNewWithLogger(t *testing.T) {
 	opts := Options{
-		Path: "testdata/example.yaml",
-		Log:  logrus.WithField("component", "test"),
+		Path: testExampleConfigPath,
+		Log:  logrus.WithField("component", testValue),
 	}
 	c, err := New(opts)
 	assert.NoError(t, err)
@@ -79,7 +87,7 @@ func TestBlocklistDeprecations(t *testing.T) {
 
 func TestHasBlocklist(t *testing.T) {
 	opts := Options{
-		Path: "testdata/example.yaml",
+		Path: testExampleConfigPath,
 	}
 	c, err := New(opts)
 	assert.NoError(t, err)
@@ -90,7 +98,7 @@ func TestHasBlocklist(t *testing.T) {
 
 func TestInBlocklist(t *testing.T) {
 	opts := Options{
-		Path: "testdata/example.yaml",
+		Path: testExampleConfigPath,
 	}
 	c, err := New(opts)
 	assert.NoError(t, err)
@@ -102,7 +110,7 @@ func TestInBlocklist(t *testing.T) {
 
 func TestValidateAccount(t *testing.T) {
 	opts := Options{
-		Path: "testdata/example.yaml",
+		Path: testExampleConfigPath,
 	}
 	c, err := New(opts)
 	assert.NoError(t, err)
@@ -115,7 +123,7 @@ func TestValidateAccount(t *testing.T) {
 
 func TestFilters(t *testing.T) {
 	opts := Options{
-		Path: "testdata/example.yaml",
+		Path: testExampleConfigPath,
 	}
 	c, err := New(opts)
 	assert.NoError(t, err)
@@ -151,7 +159,7 @@ func TestResourceTypeDeprecations(t *testing.T) {
 
 	opts := Options{
 		Path:                  "testdata/deprecated-resources.yaml",
-		Deprecations:          map[string]string{"IamRole": "IAMRole"},
+		Deprecations:          map[string]string{testDeprecatedIamRole: testIAMRole},
 		NoResolveDeprecations: true,
 	}
 	c, err := New(opts)
@@ -165,7 +173,7 @@ func TestResourceTypeDeprecations(t *testing.T) {
 func TestResourceTypeDeprecationsNoFilters(t *testing.T) {
 	opts := Options{
 		Path:                  "testdata/deprecated-resources-no-filters.yaml",
-		Deprecations:          map[string]string{"IamRole": "IAMRole"},
+		Deprecations:          map[string]string{testDeprecatedIamRole: testIAMRole},
 		NoResolveDeprecations: true,
 	}
 	c, err := New(opts)
@@ -194,7 +202,7 @@ func TestResourceTypeDeprecationsError(t *testing.T) {
 
 	opts := Options{
 		Path:                  "testdata/deprecated-resources-error.yaml",
-		Deprecations:          map[string]string{"IamRole": "IAMRole"},
+		Deprecations:          map[string]string{testDeprecatedIamRole: testIAMRole},
 		NoResolveDeprecations: true,
 	}
 	c, err := New(opts)

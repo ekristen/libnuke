@@ -6,6 +6,11 @@ import (
 	"github.com/gotidy/ptr"
 )
 
+const (
+	testBar = "bar"
+	testFoo = "foo"
+)
+
 func TestFromStruct(t *testing.T) {
 	type testStruct struct {
 		ID    string `libnuke:"uniqueKey"`
@@ -32,12 +37,12 @@ func TestFromStruct(t *testing.T) {
 	}{
 		{
 			name:   "all fields set",
-			input:  testStruct{ID: "123", Name: "foo", Other: "bar"},
+			input:  testStruct{ID: "123", Name: testFoo, Other: testBar},
 			unique: true,
 		},
 		{
 			name:   "one field set",
-			input:  testStruct{ID: "123", Name: "", Other: "bar"},
+			input:  testStruct{ID: "123", Name: "", Other: testBar},
 			unique: true,
 		},
 		{
@@ -47,12 +52,12 @@ func TestFromStruct(t *testing.T) {
 		},
 		{
 			name:   "no unique fields set",
-			input:  testStruct2{ID: "matters not", Name: "another test", Other: "bar"},
+			input:  testStruct2{ID: "matters not", Name: "another test", Other: testBar},
 			unique: false,
 		},
 		{
 			name:   "pointer with unique fields",
-			input:  &testStruct3{ID: "123", Name: ptr.String("foo"), Other: ptr.String("bar")},
+			input:  &testStruct3{ID: "123", Name: ptr.String(testFoo), Other: ptr.String(testBar)},
 			unique: true,
 		},
 		{
@@ -107,7 +112,7 @@ func TestFromStruct(t *testing.T) {
 	})
 
 	t.Run("toString covers all types", func(t *testing.T) {
-		if toString("foo") != "foo" {
+		if toString(testFoo) != testFoo {
 			t.Errorf("toString failed for string")
 		}
 		if toString(42) == "" {
@@ -161,7 +166,7 @@ func TestGenerate_HashDeterminism(t *testing.T) {
 	}{
 		{
 			name:   "simple strings",
-			input:  []interface{}{"foo", "bar"},
+			input:  []interface{}{testFoo, testBar},
 			expect: "e3066f35bf392a7f15f2ec7497bcafd3330d83b9f83a2df979b65df9d3bdeef9", // placeholder, replace with actual
 		},
 		{

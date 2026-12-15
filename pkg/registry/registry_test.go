@@ -9,6 +9,13 @@ import (
 	"github.com/ekristen/libnuke/pkg/resource"
 )
 
+const (
+	testName   = "test"
+	testName2  = "test2"
+	testFirst  = "First"
+	testOpsOne = "OpsOne"
+)
+
 type TestLister struct{}
 
 func (l TestLister) List(_ context.Context, o interface{}) ([]resource.Resource, error) {
@@ -20,26 +27,26 @@ func Test_RegisterNoScope(t *testing.T) {
 	ClearRegistry()
 
 	Register(&Registration{
-		Name:   "test",
+		Name:   testName,
 		Lister: TestLister{},
 	})
 
 	assert.Len(t, registrations, 1)
 
-	reg := GetRegistration("test")
+	reg := GetRegistration(testName)
 	assert.Equal(t, DefaultScope, reg.Scope)
-	assert.Equal(t, "test", reg.Name)
+	assert.Equal(t, testName, reg.Name)
 }
 
 func Test_RegisterResources(t *testing.T) {
 	ClearRegistry()
 
 	Register(&Registration{
-		Name:   "test",
-		Scope:  "test",
+		Name:   testName,
+		Scope:  testName,
 		Lister: TestLister{},
 		DeprecatedAliases: []string{
-			"test2",
+			testName2,
 		},
 	})
 
@@ -50,15 +57,15 @@ func Test_RegisterResources(t *testing.T) {
 	listers := GetListers()
 	assert.Len(t, listers, 1)
 
-	scopeListers := GetListersForScope("test")
+	scopeListers := GetListersForScope(testName)
 	assert.Len(t, scopeListers, 1)
 
-	names := GetNamesForScope("test")
+	names := GetNamesForScope(testName)
 	assert.Len(t, names, 1)
 
 	deprecatedMapping := GetDeprecatedResourceTypeMapping()
 	assert.Len(t, deprecatedMapping, 1)
-	assert.Equal(t, "test", deprecatedMapping["test2"])
+	assert.Equal(t, testName, deprecatedMapping[testName2])
 }
 
 func Test_RegisterResourcesDouble(t *testing.T) {
@@ -69,14 +76,14 @@ func Test_RegisterResourcesDouble(t *testing.T) {
 	}()
 
 	Register(&Registration{
-		Name:   "test",
-		Scope:  "test",
+		Name:   testName,
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 
 	Register(&Registration{
-		Name:   "test",
-		Scope:  "test",
+		Name:   testName,
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 }
@@ -84,22 +91,22 @@ func Test_RegisterResourcesDouble(t *testing.T) {
 func Test_Sorted(t *testing.T) {
 	Register(&Registration{
 		Name:   "Second",
-		Scope:  "test",
+		Scope:  testName,
 		Lister: TestLister{},
 		DependsOn: []string{
-			"First",
+			testFirst,
 		},
 	})
 
 	Register(&Registration{
-		Name:   "First",
-		Scope:  "test",
+		Name:   testFirst,
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 
 	Register(&Registration{
 		Name:   "Third",
-		Scope:  "test",
+		Scope:  testName,
 		Lister: TestLister{},
 		DependsOn: []string{
 			"Second",
@@ -108,10 +115,10 @@ func Test_Sorted(t *testing.T) {
 
 	Register(&Registration{
 		Name:   "Fourth",
-		Scope:  "test",
+		Scope:  testName,
 		Lister: TestLister{},
 		DependsOn: []string{
-			"First",
+			testFirst,
 		},
 	})
 
@@ -123,15 +130,15 @@ func Test_RegisterResourcesWithAlternative(t *testing.T) {
 	ClearRegistry()
 
 	Register(&Registration{
-		Name:                "test",
-		Scope:               "test",
+		Name:                testName,
+		Scope:               testName,
 		Lister:              TestLister{},
-		AlternativeResource: "test2",
+		AlternativeResource: testName2,
 	})
 
 	Register(&Registration{
-		Name:   "test2",
-		Scope:  "test",
+		Name:   testName2,
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 
@@ -139,7 +146,7 @@ func Test_RegisterResourcesWithAlternative(t *testing.T) {
 
 	deprecatedMapping := GetAlternativeResourceTypeMapping()
 	assert.Len(t, deprecatedMapping, 1)
-	assert.Equal(t, "test", deprecatedMapping["test2"])
+	assert.Equal(t, testName, deprecatedMapping[testName2])
 }
 
 func Test_RegisterResourcesWithDuplicateAlternative(t *testing.T) {
@@ -153,18 +160,18 @@ func Test_RegisterResourcesWithDuplicateAlternative(t *testing.T) {
 	}()
 
 	Register(&Registration{
-		Name:                "test",
-		Scope:               "test",
+		Name:                testName,
+		Scope:               testName,
 		Lister:              TestLister{},
-		AlternativeResource: "test2",
+		AlternativeResource: testName2,
 	})
 
 	assert.PanicsWithValue(t, `an alternative resource mapping for test2 already exists`, func() {
 		Register(&Registration{
-			Name:                "test2",
-			Scope:               "test",
+			Name:                testName2,
+			Scope:               testName,
 			Lister:              TestLister{},
-			AlternativeResource: "test2",
+			AlternativeResource: testName2,
 		})
 	})
 }
@@ -173,8 +180,8 @@ func Test_GetRegistrations(t *testing.T) {
 	ClearRegistry()
 
 	Register(&Registration{
-		Name:   "test",
-		Scope:  "test",
+		Name:   testName,
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 
@@ -186,12 +193,12 @@ func Test_GetLister(t *testing.T) {
 	ClearRegistry()
 
 	Register(&Registration{
-		Name:   "test",
-		Scope:  "test",
+		Name:   testName,
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 
-	l := GetLister("test")
+	l := GetLister(testName)
 	assert.NotNil(t, l)
 }
 
@@ -207,7 +214,7 @@ func Test_GetListersV2_CircularDependency(t *testing.T) {
 
 	Register(&Registration{
 		Name:   "A",
-		Scope:  "test",
+		Scope:  testName,
 		Lister: TestLister{},
 		DependsOn: []string{
 			"B",
@@ -217,7 +224,7 @@ func Test_GetListersV2_CircularDependency(t *testing.T) {
 
 	Register(&Registration{
 		Name:   "B",
-		Scope:  "test",
+		Scope:  testName,
 		Lister: TestLister{},
 		DependsOn: []string{
 			"A",
@@ -227,7 +234,7 @@ func Test_GetListersV2_CircularDependency(t *testing.T) {
 
 	Register(&Registration{
 		Name:   "C",
-		Scope:  "test",
+		Scope:  testName,
 		Lister: TestLister{},
 	})
 
@@ -246,12 +253,12 @@ func TestExpandNames(t *testing.T) {
 		}
 	}()
 
-	rs := []string{"OpsOne", "OpsTwo", "TestingOne", "TestingTwo"}
+	rs := []string{testOpsOne, "OpsTwo", "TestingOne", "TestingTwo"}
 
 	for _, r := range rs {
 		Register(&Registration{
 			Name:   r,
-			Scope:  "test",
+			Scope:  testName,
 			Lister: TestLister{},
 		})
 	}
@@ -262,11 +269,11 @@ func TestExpandNames(t *testing.T) {
 	}{
 		{
 			name:     "Ops*",
-			expected: []string{"OpsOne", "OpsTwo"},
+			expected: []string{testOpsOne, "OpsTwo"},
 		},
 		{
-			name:     "OpsOne",
-			expected: []string{"OpsOne"},
+			name:     testOpsOne,
+			expected: []string{testOpsOne},
 		},
 		{
 			name:     "OpsThree",

@@ -19,6 +19,23 @@ import (
 	"github.com/ekristen/libnuke/pkg/settings"
 )
 
+const (
+	testName                = "test"
+	testName2               = "test2"
+	testValue               = "testing"
+	testOwner               = "Owner"
+	testGroup1              = "group1"
+	testGroup2              = "group2"
+	testAccountScope        = "account"
+	testStackNameTag        = "tag:aws:cloudformation:stack-name"
+	testStackSetName        = "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081"
+	testResourceName        = "TestResource"
+	testResourceSuccessName = "TestResourceSuccess"
+	testResourceFailureName = "TestResourceFailure"
+	testResourceAlphaName   = "TestResourceAlpha"
+	testResourceBetaName    = "TestResourceBeta"
+)
+
 var testParameters = &Parameters{
 	Force:      true,
 	ForceSleep: 3,
@@ -45,7 +62,7 @@ var testParametersGroups = &Parameters{
 const testScope registry.Scope = "test"
 
 func Test_Nuke_Version(t *testing.T) {
-	logger := logrus.WithField("test", true)
+	logger := logrus.WithField(testName, true)
 
 	assertions := 0
 
@@ -78,22 +95,22 @@ func Test_Nuke_Version(t *testing.T) {
 
 func TestNuke_Settings(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 	n.Settings = &settings.Settings{
-		"TestResource": &settings.Setting{
+		testResourceName: &settings.Setting{
 			"DisableDeletionProtection": true,
 		},
 	}
 
-	testResourceSettings := n.Settings.Get("TestResource")
+	testResourceSettings := n.Settings.Get(testResourceName)
 	assert.NotNil(t, testResourceSettings)
-	assert.Equal(t, true, testResourceSettings.Get("DisableDeletionProtection"))
+	assert.True(t, testResourceSettings.GetBool("DisableDeletionProtection"))
 }
 
 func Test_Nuke_Validators_Default(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	err := n.Validate()
@@ -102,7 +119,7 @@ func Test_Nuke_Validators_Default(t *testing.T) {
 
 func Test_Nuke_Validators_Register1(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	n.RegisterValidateHandler(func() error {
@@ -116,7 +133,7 @@ func Test_Nuke_Validators_Register1(t *testing.T) {
 
 func Test_Nuke_Validators_Register2(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	n.RegisterValidateHandler(func() error {
@@ -137,7 +154,7 @@ func Test_Nuke_Validators_Error(t *testing.T) {
 		Quiet:      true,
 	}
 	n := New(p, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	err := n.Validate()
@@ -147,28 +164,28 @@ func Test_Nuke_Validators_Error(t *testing.T) {
 
 func Test_Nuke_ResourceTypes(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
-	n.RegisterResourceTypes(testScope, "TestResource")
+	n.RegisterResourceTypes(testScope, testResourceName)
 
 	assert.Len(t, n.ResourceTypes[testScope], 1)
 }
 
 func Test_Nuke_Scanners(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := struct {
 		name string
 	}{
-		name: "test",
+		name: testName,
 	}
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "test",
-		ResourceTypes: []string{"TestResource"},
+		Owner:         testName,
+		ResourceTypes: []string{testResourceName},
 		Opts:          opts,
 	})
 	assert.NoError(t, err)
@@ -181,18 +198,18 @@ func Test_Nuke_Scanners(t *testing.T) {
 
 func Test_Nuke_Scanners_Duplicate(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := struct {
 		name string
 	}{
-		name: "test",
+		name: testName,
 	}
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "test",
-		ResourceTypes: []string{"TestResource"},
+		Owner:         testName,
+		ResourceTypes: []string{testResourceName},
 		Opts:          opts,
 	})
 	assert.NoError(t, err)
@@ -208,13 +225,13 @@ func Test_Nuke_Scanners_Duplicate(t *testing.T) {
 
 func TestNuke_RegisterMultipleScanners(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := struct {
 		name string
 	}{
-		name: "test",
+		name: testName,
 	}
 
 	var mutateOpts = func(o interface{}, resourceType string) interface{} {
@@ -222,16 +239,16 @@ func TestNuke_RegisterMultipleScanners(t *testing.T) {
 	}
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "test",
-		ResourceTypes: []string{"TestResource"},
+		Owner:         testName,
+		ResourceTypes: []string{testResourceName},
 		Opts:          opts,
 	})
 	assert.NoError(t, err)
 	assert.NoError(t, s.RegisterMutateOptsFunc(mutateOpts))
 
 	s2, err := scanner.New(&scanner.Config{
-		Owner:         "test2",
-		ResourceTypes: []string{"TestResource"},
+		Owner:         testName2,
+		ResourceTypes: []string{testResourceName},
 		Opts:          opts,
 	})
 	assert.NoError(t, err)
@@ -244,7 +261,7 @@ func TestNuke_RegisterMultipleScanners(t *testing.T) {
 
 func Test_Nuke_RegisterPrompt(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	n.RegisterPrompt(func() error {
@@ -263,21 +280,21 @@ func Test_Nuke_Scan(t *testing.T) {
 	registry.Register(TestResourceRegistration)
 	registry.Register(&registry.Registration{
 		Name:  TestResourceType2,
-		Scope: "account",
+		Scope: testAccountScope,
 		Lister: TestResourceLister{
 			Filtered: true,
 		},
 	})
 
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType, TestResourceType2},
 		Opts:          opts,
 	})
@@ -309,7 +326,7 @@ func (r *TestResource3) Remove(_ context.Context) error {
 
 func Test_Nuke_HandleRemove(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	i := &queue.Item{
@@ -323,7 +340,7 @@ func Test_Nuke_HandleRemove(t *testing.T) {
 
 func Test_Nuke_HandleRemoveError(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	i := &queue.Item{
@@ -351,14 +368,14 @@ func Test_Nuke_Run(t *testing.T) {
 	}
 
 	n := New(p, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType},
 		Opts:          opts,
 	})
@@ -375,7 +392,7 @@ func Test_Nuke_Run_Error(t *testing.T) {
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
 		Name:  TestResourceType2,
-		Scope: "account",
+		Scope: testAccountScope,
 		Lister: TestResourceLister{
 			RemoveError: true,
 		},
@@ -388,14 +405,14 @@ func Test_Nuke_Run_Error(t *testing.T) {
 		NoDryRun:   true,
 	}
 	n := New(p, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -470,7 +487,7 @@ func (l *TestResource4Lister) List(_ context.Context, _ interface{}) ([]resource
 
 func Test_Nuke_Run_ItemStateHold(t *testing.T) {
 	n := New(testParametersRemove, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
@@ -481,7 +498,7 @@ func Test_Nuke_Run_ItemStateHold(t *testing.T) {
 	})
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{"TestResource4"},
 		Opts:          nil,
 	})

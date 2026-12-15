@@ -9,6 +9,22 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	testMessage        = "test message"
+	testTypeValue      = "test"
+	testOwner          = "owner"
+	testStateNew       = "new"
+	testFieldStateCode = "state_code"
+	testFieldName      = "name"
+	testPropOne        = "prop:one"
+	testPropTwo        = "prop:two"
+	testOne            = "one"
+	testTwo            = "two"
+	testFieldType      = "type"
+	testFieldState     = "state"
+	testResourceName   = "resource"
+)
+
 func TestCustomFormatter_Format(t *testing.T) {
 	logrus.StandardLogger().ReplaceHooks(make(logrus.LevelHooks))
 
@@ -25,7 +41,7 @@ func TestCustomFormatter_Format(t *testing.T) {
 		{
 			name: "println",
 			input: &logrus.Entry{
-				Message: "test message",
+				Message: testMessage,
 				Data: logrus.Fields{
 					"_handler": "println",
 				},
@@ -36,7 +52,7 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "invalid-type",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"type": "test",
+					testFieldType: testTypeValue,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic type=test
@@ -46,10 +62,10 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "missing-name",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"type":       "test",
-					"owner":      "owner",
-					"state":      "new",
-					"state_code": 0,
+					testFieldType:      testTypeValue,
+					testOwner:          testOwner,
+					testFieldState:     testStateNew,
+					testFieldStateCode: 0,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic owner=owner state=new state_code=0 type=test
@@ -59,10 +75,10 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "missing-state-code",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"type":  "test",
-					"owner": "owner",
-					"state": "new",
-					"name":  "resource",
+					testFieldType:  testTypeValue,
+					testOwner:      testOwner,
+					testFieldState: testStateNew,
+					testFieldName:  testResourceName,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic name=resource owner=owner state=new type=test
@@ -72,8 +88,8 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "missing-type",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"owner": "owner",
-					"name":  "resource",
+					testOwner:     testOwner,
+					testFieldName: testResourceName,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic name=resource owner=owner
@@ -83,7 +99,7 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "missing-owner",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"type": "test",
+					testFieldType: testTypeValue,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic type=test
@@ -93,8 +109,8 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "missing-resource",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"type":  "test",
-					"owner": "owner",
+					testFieldType: testTypeValue,
+					testOwner:     testOwner,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic owner=owner type=test
@@ -104,9 +120,9 @@ func TestCustomFormatter_Format(t *testing.T) {
 			name: "missing-state",
 			input: &logrus.Entry{
 				Data: logrus.Fields{
-					"type":  "test",
-					"owner": "owner",
-					"name":  "resource",
+					testFieldType: testTypeValue,
+					testOwner:     testOwner,
+					testFieldName: testResourceName,
 				},
 			},
 			want: []byte(`time="0001-01-01T00:00:00Z" level=panic name=resource owner=owner type=test
@@ -117,64 +133,64 @@ func TestCustomFormatter_Format(t *testing.T) {
 			input: &logrus.Entry{
 				Message: "would remove",
 				Data: logrus.Fields{
-					"type":       "test",
-					"owner":      "owner",
-					"name":       "resource",
-					"state":      "new",
-					"state_code": 0,
-					"prop:one":   "1",
-					"prop:two":   "2",
+					testFieldType:      testTypeValue,
+					testOwner:          testOwner,
+					testFieldName:      testResourceName,
+					testFieldState:     testStateNew,
+					testFieldStateCode: 0,
+					testPropOne:        "1",
+					testPropTwo:        "2",
 				},
 			},
 			want: []byte(fmt.Sprintf("%s - %s - %s - %s - %s\n",
-				ColorRegion.Sprint("owner"),
-				ColorResourceType.Sprint("test"),
-				ColorResourceID.Sprint("resource"),
+				ColorRegion.Sprint(testOwner),
+				ColorResourceType.Sprint(testTypeValue),
+				ColorResourceID.Sprint(testResourceName),
 				ColorResourceProperties.Sprintf("[%s]", `one: "1"`+", "+`two: "2"`),
 				ReasonSuccess.Sprint("would remove"))),
 		},
 		{
 			name: "reason-hold",
 			input: &logrus.Entry{
-				Message: "test message",
+				Message: testMessage,
 				Data: logrus.Fields{
-					"type":            "test",
-					"owner":           "owner",
-					"name":            "resource",
-					"state":           "hold",
-					"state_code":      2,
-					"prop:one":        "1",
-					"prop:two":        "2",
-					"prop:_tagPrefix": "tag",
+					testFieldType:      testTypeValue,
+					testOwner:          testOwner,
+					testFieldName:      testResourceName,
+					testFieldState:     "hold",
+					testFieldStateCode: 2,
+					testPropOne:        "1",
+					testPropTwo:        "2",
+					"prop:_tagPrefix":  "tag",
 				},
 			},
 			want: []byte(fmt.Sprintf("%s - %s - %s - %s - %s\n",
-				ColorRegion.Sprint("owner"),
-				ColorResourceType.Sprint("test"),
-				ColorResourceID.Sprint("resource"),
+				ColorRegion.Sprint(testOwner),
+				ColorResourceType.Sprint(testTypeValue),
+				ColorResourceID.Sprint(testResourceName),
 				ColorResourceProperties.Sprintf("[%s]", `one: "1"`+", "+`two: "2"`),
-				ReasonHold.Sprint("test message"))),
+				ReasonHold.Sprint(testMessage))),
 		},
 		{
 			name: "reason-remove-triggered",
 			input: &logrus.Entry{
-				Message: "test message",
+				Message: testMessage,
 				Data: logrus.Fields{
-					"type":       "test",
-					"owner":      "owner",
-					"name":       "resource",
-					"state":      "pending",
-					"state_code": 3,
-					"prop:one":   "1",
-					"prop:two":   "2",
+					testFieldType:      testTypeValue,
+					testOwner:          testOwner,
+					testFieldName:      testResourceName,
+					testFieldState:     "pending",
+					testFieldStateCode: 3,
+					testPropOne:        "1",
+					testPropTwo:        "2",
 				},
 			},
 			want: []byte(fmt.Sprintf("%s - %s - %s - %s - %s\n",
-				ColorRegion.Sprint("owner"),
-				ColorResourceType.Sprint("test"),
-				ColorResourceID.Sprint("resource"),
+				ColorRegion.Sprint(testOwner),
+				ColorResourceType.Sprint(testTypeValue),
+				ColorResourceID.Sprint(testResourceName),
 				ColorResourceProperties.Sprintf("[%s]", `one: "1"`+", "+`two: "2"`),
-				ReasonRemoveTriggered.Sprint("test message"))),
+				ReasonRemoveTriggered.Sprint(testMessage))),
 		},
 	}
 
@@ -195,14 +211,14 @@ func TestCustomFormatter_Format(t *testing.T) {
 
 func TestCustomFormatter_FormatReasons(t *testing.T) {
 	testEntry := &logrus.Entry{
-		Message: "test message",
+		Message: testMessage,
 		Data: logrus.Fields{
-			"type":     "test",
-			"owner":    "owner",
-			"name":     "resource",
-			"state":    0,
-			"prop:one": "1",
-			"prop:two": "2",
+			testFieldType:  testTypeValue,
+			testOwner:      testOwner,
+			testFieldName:  testResourceName,
+			testFieldState: 0,
+			testPropOne:    "1",
+			testPropTwo:    "2",
 		},
 	}
 
@@ -214,7 +230,7 @@ func TestCustomFormatter_FormatReasons(t *testing.T) {
 	}{
 		{
 			name:      "reason-success",
-			state:     "new",
+			state:     testStateNew,
 			stateCode: 0,
 			color:     ReasonSuccess,
 		},
@@ -261,15 +277,15 @@ func TestCustomFormatter_FormatReasons(t *testing.T) {
 			cf := CustomFormatter{}
 
 			expected := []byte(fmt.Sprintf("%s - %s - %s - %s - %s\n",
-				ColorRegion.Sprint("owner"),
-				ColorResourceType.Sprint("test"),
-				ColorResourceID.Sprint("resource"),
+				ColorRegion.Sprint(testOwner),
+				ColorResourceType.Sprint(testTypeValue),
+				ColorResourceID.Sprint(testResourceName),
 				ColorResourceProperties.Sprintf("[%s]", `one: "1"`+", "+`two: "2"`),
-				tc.color.Sprint("test message")))
+				tc.color.Sprint(testMessage)))
 
 			newTestEntry := testEntry
-			newTestEntry.Data["state"] = tc.state
-			newTestEntry.Data["state_code"] = tc.stateCode
+			newTestEntry.Data[testFieldState] = tc.state
+			newTestEntry.Data[testFieldStateCode] = tc.stateCode
 
 			got, err := cf.Format(newTestEntry)
 			assert.NoError(t, err)

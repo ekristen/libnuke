@@ -16,6 +16,36 @@ import (
 	"github.com/ekristen/libnuke/pkg/types"
 )
 
+const (
+	testDefaultGroup = "default"
+	testProp1        = "prop1"
+	testProp2        = "prop2"
+	testProp3        = "prop3"
+	testResource1    = "resource1"
+	testResource2    = "resource2"
+	testGlobal       = "__global__"
+	testValue        = "testing"
+	testValue1       = "testing1"
+	testValue2       = "testing2"
+	testGroup1       = "group1"
+	testGroup2       = "group2"
+	testFoo          = "foo"
+	testFo           = "fo"
+	testBash         = "bash"
+	testWoooosh      = "woooosh"
+	testBar          = "bar"
+	testValueOne     = "value1"
+	testValueTwo     = "value2"
+	testValueThree   = "value3"
+	testFooo         = "fooo"
+	testBish         = "bish"
+	testBosh         = "bosh"
+	testBush         = "bush"
+	testBoooooosh    = "boooooosh"
+	testBsh          = "bsh"
+	testBaz          = "baz"
+)
+
 func init() {
 	logrus.SetLevel(logrus.TraceLevel)
 }
@@ -27,35 +57,35 @@ func testLogger() *logrus.Entry {
 func TestFilter_Nil(t *testing.T) {
 	f := filter.Filters{}
 
-	assert.Nil(t, f.Get("resource1"))
+	assert.Nil(t, f.Get(testResource1))
 }
 
 func TestFilter_Global(t *testing.T) {
 	f := filter.Filters{
 		filter.Global: []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
 		},
-		"resource1": []filter.Filter{
-			{Property: "prop2", Type: filter.Glob, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Property: testProp2, Type: filter.Glob, Value: testValueTwo},
 		},
-		"resource2": []filter.Filter{
-			{Property: "prop3", Type: filter.Regex, Value: "value3"},
+		testResource2: []filter.Filter{
+			{Property: testProp3, Type: filter.Regex, Value: testValueThree},
 		},
 	}
 
 	expected := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
-			{Property: "prop2", Type: filter.Glob, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
+			{Property: testProp2, Type: filter.Glob, Value: testValueTwo},
 		},
-		"resource2": []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
-			{Property: "prop3", Type: filter.Regex, Value: "value3"},
+		testResource2: []filter.Filter{
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
+			{Property: testProp3, Type: filter.Regex, Value: testValueThree},
 		},
 	}
 
-	assert.Equal(t, expected["resource1"], f.Get("resource1"))
-	assert.Equal(t, expected["resource2"], f.Get("resource2"))
+	assert.Equal(t, expected[testResource1], f.Get(testResource1))
+	assert.Equal(t, expected[testResource2], f.Get(testResource2))
 }
 
 func TestFilter_GroupsYAML(t *testing.T) {
@@ -71,12 +101,12 @@ func TestFilter_GroupsYAML(t *testing.T) {
 
 	expected := filter.Filters{
 		"Resource1": []filter.Filter{
-			{Group: "default", Property: "prop1", Type: filter.Exact, Value: "value1", Values: []string{}},
-			{Group: "default", Property: "prop2", Type: filter.Exact, Value: "value2", Values: []string{}},
-			{Group: "something-else", Property: "prop3", Type: filter.Exact, Value: "value3", Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp1, Type: filter.Exact, Value: testValueOne, Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp2, Type: filter.Exact, Value: testValueTwo, Values: []string{}},
+			{Group: "something-else", Property: testProp3, Type: filter.Exact, Value: testValueThree, Values: []string{}},
 		},
 		"Resource2": []filter.Filter{
-			{Group: "default", Property: "prop2", Type: filter.Exact, Value: "value2", Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp2, Type: filter.Exact, Value: testValueTwo, Values: []string{}},
 		},
 	}
 
@@ -97,12 +127,12 @@ func TestFilter_GlobalYAML(t *testing.T) {
 
 	expected := filter.Filters{
 		"Resource1": []filter.Filter{
-			{Group: "default", Property: "prop3", Type: filter.Exact, Value: "value3", Values: []string{}},
-			{Group: "default", Property: "prop1", Type: filter.Exact, Value: "value1", Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp3, Type: filter.Exact, Value: testValueThree, Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp1, Type: filter.Exact, Value: testValueOne, Values: []string{}},
 		},
 		"Resource2": []filter.Filter{
-			{Group: "default", Property: "prop3", Type: filter.Exact, Value: "value3", Values: []string{}},
-			{Group: "default", Property: "prop2", Type: filter.Exact, Value: "value2", Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp3, Type: filter.Exact, Value: testValueThree, Values: []string{}},
+			{Group: testDefaultGroup, Property: testProp2, Type: filter.Exact, Value: testValueTwo, Values: []string{}},
 		},
 	}
 
@@ -123,15 +153,15 @@ func TestFilter_UnmarshalYAML_Error(t *testing.T) {
 
 func TestFilter_GetByGroup(t *testing.T) {
 	f := filter.Filters{
-		"resource1": []filter.Filter{
-			{Group: "default", Property: "prop1", Type: filter.Exact, Value: "value1"},
+		testResource1: []filter.Filter{
+			{Group: testDefaultGroup, Property: testProp1, Type: filter.Exact, Value: testValueOne},
 		},
 	}
 
-	rf := f.GetByGroup("resource1")
+	rf := f.GetByGroup(testResource1)
 
 	for g, filters := range rf {
-		assert.Equal(t, "default", g)
+		assert.Equal(t, testDefaultGroup, g)
 		assert.Len(t, filters, 1)
 	}
 
@@ -145,18 +175,18 @@ func TestFilter_GetByGroup(t *testing.T) {
 
 func TestFilter_GetByGroupGlobal(t *testing.T) {
 	f := filter.Filters{
-		"__global__": []filter.Filter{
-			{Group: "default", Property: "prop1", Type: filter.Exact, Value: "value1"},
+		testGlobal: []filter.Filter{
+			{Group: testDefaultGroup, Property: testProp1, Type: filter.Exact, Value: testValueOne},
 		},
-		"resource1": []filter.Filter{
-			{Group: "default", Property: "prop2", Type: filter.Exact, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Group: testDefaultGroup, Property: testProp2, Type: filter.Exact, Value: testValueTwo},
 		},
 	}
 
-	rf := f.GetByGroup("resource1")
+	rf := f.GetByGroup(testResource1)
 
 	for g, filters := range rf {
-		assert.Equal(t, "default", g)
+		assert.Equal(t, testDefaultGroup, g)
 		assert.Len(t, filters, 2)
 		if len(filters) == 2 {
 			assert.True(t, filters[0].Global)
@@ -167,7 +197,7 @@ func TestFilter_GetByGroupGlobal(t *testing.T) {
 	rf1 := f.GetByGroup("invalidResource1")
 
 	for g, filters := range rf1 {
-		assert.Equal(t, "default", g)
+		assert.Equal(t, testDefaultGroup, g)
 		assert.Len(t, filters, 1)
 		if len(filters) == 1 {
 			assert.True(t, filters[0].Global)
@@ -186,52 +216,52 @@ func TestFilter_Match(t *testing.T) {
 	}{
 		{
 			name:     "simple-filtered",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: []filter.Filter{
-				{Property: "prop1", Type: filter.Exact, Value: "testing"},
+				{Property: testProp1, Type: filter.Exact, Value: testValue},
 			},
 			filtered: true,
 			error:    false,
 		},
 		{
 			name:     "simple-no-filtered",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{},
 			},
 			filters: []filter.Filter{
-				{Property: "prop1", Type: filter.Exact, Value: "testing1"},
+				{Property: testProp1, Type: filter.Exact, Value: testValue1},
 			},
 			filtered: false,
 			error:    false,
 		},
 		{
 			name:     "simple-no-filtered-invert",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: []filter.Filter{
-				{Property: "prop1", Type: filter.Exact, Value: "testing", Invert: true},
+				{Property: testProp1, Type: filter.Exact, Value: testValue, Invert: true},
 			},
 			filtered: false,
 			error:    false,
 		},
 		{
 			name:     "simple-filtered-invert",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{},
 			},
 			filters: []filter.Filter{
-				{Property: "prop1", Type: filter.Exact, Value: "testing1", Invert: true},
+				{Property: testProp1, Type: filter.Exact, Value: testValue1, Invert: true},
 			},
 			filtered: true,
 			error:    false,
@@ -269,15 +299,15 @@ func TestFilter_MatchGroup(t *testing.T) {
 	}{
 		{
 			name:     "single-group-filtered",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: filter.Filters{
-				"resource1": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing"},
+				testResource1: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue},
 				},
 			},
 			filtered: true,
@@ -285,18 +315,18 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "single-group-filtered-global",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: filter.Filters{
-				"__global__": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing"},
+				testGlobal: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue},
 				},
-				"resource1": []filter.Filter{
-					{Property: "prop2", Type: filter.Exact, Value: "testing2"},
+				testResource1: []filter.Filter{
+					{Property: testProp2, Type: filter.Exact, Value: testValue2},
 				},
 			},
 			filtered: true,
@@ -304,18 +334,18 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "single-group-filtered-local",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop2", "testing2"),
+					Props: types.NewProperties().Set(testProp2, testValue2),
 				},
 			},
 			filters: filter.Filters{
-				"__global__": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing"},
+				testGlobal: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue},
 				},
-				"resource1": []filter.Filter{
-					{Property: "prop2", Type: filter.Exact, Value: "testing2"},
+				testResource1: []filter.Filter{
+					{Property: testProp2, Type: filter.Exact, Value: testValue2},
 				},
 			},
 			filtered: true,
@@ -323,15 +353,15 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "single-group-not-filtered",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: filter.Filters{
-				"resource1": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing1"},
+				testResource1: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue1},
 				},
 			},
 			filtered: false,
@@ -339,18 +369,18 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "single-group-not-filtered-global",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing1"),
+					Props: types.NewProperties().Set(testProp1, testValue1),
 				},
 			},
 			filters: filter.Filters{
-				"__global__": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing"},
+				testGlobal: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue},
 				},
-				"resource1": []filter.Filter{
-					{Property: "prop2", Type: filter.Exact, Value: "testing2"},
+				testResource1: []filter.Filter{
+					{Property: testProp2, Type: filter.Exact, Value: testValue2},
 				},
 			},
 			filtered: false,
@@ -358,16 +388,16 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "multiple-group-filtered",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing").Set("prop2", "testing2"),
+					Props: types.NewProperties().Set(testProp1, testValue).Set(testProp2, testValue2),
 				},
 			},
 			filters: filter.Filters{
-				"resource1": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing", Group: "group1"},
-					{Property: "prop2", Type: filter.Exact, Value: "testing2", Group: "group2"},
+				testResource1: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue, Group: testGroup1},
+					{Property: testProp2, Type: filter.Exact, Value: testValue2, Group: testGroup2},
 				},
 			},
 			filtered: true,
@@ -375,18 +405,18 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "multiple-group-filtered-global",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing").Set("prop2", "testing2"),
+					Props: types.NewProperties().Set(testProp1, testValue).Set(testProp2, testValue2),
 				},
 			},
 			filters: filter.Filters{
-				"__global__": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing", Group: "group1"},
+				testGlobal: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue, Group: testGroup1},
 				},
-				"resource1": []filter.Filter{
-					{Property: "prop2", Type: filter.Exact, Value: "testing2", Group: "group2"},
+				testResource1: []filter.Filter{
+					{Property: testProp2, Type: filter.Exact, Value: testValue2, Group: testGroup2},
 				},
 			},
 			filtered: true,
@@ -394,17 +424,17 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "multiple-group-not-filtered",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing").Set("prop2", "testing2"),
+					Props: types.NewProperties().Set(testProp1, testValue).Set(testProp2, testValue2),
 				},
 			},
 			filters: filter.Filters{
-				"resource1": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing", Group: "group1"},
-					{Property: "prop2", Type: filter.Exact, Value: "testing2", Group: "group2"},
-					{Property: "prop3", Type: filter.Exact, Value: "testing3", Group: "group3"},
+				testResource1: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue, Group: testGroup1},
+					{Property: testProp2, Type: filter.Exact, Value: testValue2, Group: testGroup2},
+					{Property: testProp3, Type: filter.Exact, Value: "testing3", Group: "group3"},
 				},
 			},
 			filtered: false,
@@ -412,19 +442,19 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "multiple-group-not-filtered-global",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing").Set("prop2", "testing2"),
+					Props: types.NewProperties().Set(testProp1, testValue).Set(testProp2, testValue2),
 				},
 			},
 			filters: filter.Filters{
-				"__global__": []filter.Filter{
-					{Property: "prop1", Type: filter.Exact, Value: "testing", Group: "group1"},
+				testGlobal: []filter.Filter{
+					{Property: testProp1, Type: filter.Exact, Value: testValue, Group: testGroup1},
 				},
-				"resource1": []filter.Filter{
-					{Property: "prop2", Type: filter.Exact, Value: "testing2", Group: "group2"},
-					{Property: "prop3", Type: filter.Exact, Value: "testing3", Group: "group3"},
+				testResource1: []filter.Filter{
+					{Property: testProp2, Type: filter.Exact, Value: testValue2, Group: testGroup2},
+					{Property: testProp3, Type: filter.Exact, Value: "testing3", Group: "group3"},
 				},
 			},
 			filtered: false,
@@ -432,15 +462,15 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "single-group-error",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: filter.Filters{
-				"resource1": []filter.Filter{
-					{Property: "no_stringer", Type: filter.Exact, Value: "testing"},
+				testResource1: []filter.Filter{
+					{Property: "no_stringer", Type: filter.Exact, Value: testValue},
 				},
 			},
 			filtered: false,
@@ -449,15 +479,15 @@ func TestFilter_MatchGroup(t *testing.T) {
 		},
 		{
 			name:     "single-group-invalid-type",
-			resource: "resource1",
+			resource: testResource1,
 			resources: []filter.Property{
 				&TestResource{
-					Props: types.NewProperties().Set("prop1", "testing"),
+					Props: types.NewProperties().Set(testProp1, testValue),
 				},
 			},
 			filters: filter.Filters{
-				"resource1": []filter.Filter{
-					{Property: "prop1", Type: "NonExistent", Value: "testing"},
+				testResource1: []filter.Filter{
+					{Property: testProp1, Type: "NonExistent", Value: testValue},
 				},
 			},
 			filtered: false,
@@ -482,12 +512,12 @@ func TestFilter_MatchGroup(t *testing.T) {
 }
 
 func TestFilter_NewExactFilter(t *testing.T) {
-	f := filter.NewExactFilter("testing")
+	f := filter.NewExactFilter(testValue)
 
 	assert.Equal(t, f.Type, filter.Exact)
-	assert.Equal(t, f.Group, "default")
+	assert.Equal(t, f.Group, testDefaultGroup)
 
-	b1, err := f.Match("testing")
+	b1, err := f.Match(testValue)
 	assert.NoError(t, err)
 	assert.True(t, b1)
 
@@ -524,7 +554,7 @@ func TestFilter_Validation(t *testing.T) {
 			if tc.error {
 				assert.Error(t, errValidate)
 			} else {
-				assert.Equal(t, "default", f.Group)
+				assert.Equal(t, testDefaultGroup, f.Group)
 				assert.NoError(t, errValidate)
 			}
 		})
@@ -542,34 +572,34 @@ func TestFilter_UnmarshalFilter(t *testing.T) {
 		yamlError       bool
 	}{
 		{
-			yaml:     `foo`,
-			match:    []string{"foo"},
-			mismatch: []string{"fo", "fooo", "o", "fo"},
+			yaml:     testFoo,
+			match:    []string{testFoo},
+			mismatch: []string{testFo, testFooo, "o", testFo},
 		},
 		{
 			yaml:     `{"type":"exact","value":"foo"}`,
-			match:    []string{"foo"},
-			mismatch: []string{"fo", "fooo", "o", "fo"},
+			match:    []string{testFoo},
+			mismatch: []string{testFo, testFooo, "o", testFo},
 		},
 		{
 			yaml:     `{"type":"glob","value":"b*sh"}`,
-			match:    []string{"bish", "bash", "bosh", "bush", "boooooosh", "bsh"},
-			mismatch: []string{"woooosh", "fooo", "o", "fo"},
+			match:    []string{testBish, testBash, testBosh, testBush, testBoooooosh, testBsh},
+			mismatch: []string{testWoooosh, testFooo, "o", testFo},
 		},
 		{
 			yaml:     `{"type":"glob","value":"b?sh"}`,
-			match:    []string{"bish", "bash", "bosh", "bush"},
-			mismatch: []string{"woooosh", "fooo", "o", "fo", "boooooosh", "bsh"},
+			match:    []string{testBish, testBash, testBosh, testBush},
+			mismatch: []string{testWoooosh, testFooo, "o", testFo, testBoooooosh, testBsh},
 		},
 		{
 			yaml:     `{"type":"regex","value":"b[iao]sh"}`,
-			match:    []string{"bish", "bash", "bosh"},
-			mismatch: []string{"woooosh", "fooo", "o", "fo", "boooooosh", "bsh", "bush"},
+			match:    []string{testBish, testBash, testBosh},
+			mismatch: []string{testWoooosh, testFooo, "o", testFo, testBoooooosh, testBsh, testBush},
 		},
 		{
 			name:  "regex-invalid",
 			yaml:  `{"type":"regex","value":"b([iao]sh"}`,
-			match: []string{"bish", "bash", "bosh"},
+			match: []string{testBish, testBash, testBosh},
 			error: true,
 		},
 		{
@@ -677,39 +707,39 @@ func TestFilter_UnmarshalFilter(t *testing.T) {
 		{
 			name:     "invert-truthy",
 			yaml:     `{"type":"exact","value":"foo","invert":"true"}`,
-			match:    []string{"foo"},
-			mismatch: []string{"bar", "baz"},
+			match:    []string{testFoo},
+			mismatch: []string{testBar, testBaz},
 		},
 		{
 			name:      "invert-bad-truthy-value",
 			yaml:      `{"type":"exact","value":"foo","invert":"this-is-not-a-bool"}`,
-			match:     []string{"foo"},
-			mismatch:  []string{"bar", "baz"},
+			match:     []string{testFoo},
+			mismatch:  []string{testBar, testBaz},
 			yamlError: true,
 		},
 		{
 			name:     "invert-true",
 			yaml:     `{"type":"exact","value":"foo","invert":true}`,
-			match:    []string{"foo"},
-			mismatch: []string{"bar", "baz"},
+			match:    []string{testFoo},
+			mismatch: []string{testBar, testBaz},
 		},
 		{
 			name:     "not-in",
 			yaml:     `{"type":"NotIn","values":["foo","bar"]}`,
-			match:    []string{"baz", "qux"},
-			mismatch: []string{"foo", "bar"},
+			match:    []string{testBaz, "qux"},
+			mismatch: []string{testFoo, testBar},
 		},
 		{
 			name:     "in",
 			yaml:     `{"type":"In","values":["foo","bar"]}`,
-			match:    []string{"foo", "bar"},
-			mismatch: []string{"baz", "qux"},
+			match:    []string{testFoo, testBar},
+			mismatch: []string{testBaz, "qux"},
 		},
 		{
 			name:     "no-type",
 			yaml:     `{"value":"foo"}`,
-			match:    []string{"foo"},
-			mismatch: []string{"fo", "fooo", "o", "fo"},
+			match:    []string{testFoo},
+			mismatch: []string{testFo, testFooo, "o", testFo},
 		},
 	}
 
@@ -760,16 +790,16 @@ func TestFilter_UnmarshalFilter(t *testing.T) {
 func TestFilter_Merge(t *testing.T) {
 	// Create two Filters objects
 	f1 := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
+		testResource1: []filter.Filter{
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
 		},
 	}
 	f2 := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop2", Type: filter.Glob, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Property: testProp2, Type: filter.Glob, Value: testValueTwo},
 		},
-		"resource2": []filter.Filter{
-			{Property: "prop3", Type: filter.Regex, Value: "value3"},
+		testResource2: []filter.Filter{
+			{Property: testProp3, Type: filter.Regex, Value: testValueThree},
 		},
 	}
 
@@ -778,12 +808,12 @@ func TestFilter_Merge(t *testing.T) {
 
 	// Create the expected result
 	expected := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
-			{Property: "prop2", Type: filter.Glob, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
+			{Property: testProp2, Type: filter.Glob, Value: testValueTwo},
 		},
-		"resource2": []filter.Filter{
-			{Property: "prop3", Type: filter.Regex, Value: "value3"},
+		testResource2: []filter.Filter{
+			{Property: testProp3, Type: filter.Regex, Value: testValueThree},
 		},
 	}
 
@@ -799,16 +829,16 @@ func TestFilter_Merge(t *testing.T) {
 func TestFilter_Append(t *testing.T) {
 	// Create two Filters objects
 	f1 := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
+		testResource1: []filter.Filter{
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
 		},
 	}
 	f2 := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop2", Type: filter.Glob, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Property: testProp2, Type: filter.Glob, Value: testValueTwo},
 		},
-		"resource2": []filter.Filter{
-			{Property: "prop3", Type: filter.Regex, Value: "value3"},
+		testResource2: []filter.Filter{
+			{Property: testProp3, Type: filter.Regex, Value: testValueThree},
 		},
 	}
 
@@ -817,12 +847,12 @@ func TestFilter_Append(t *testing.T) {
 
 	// Create the expected result
 	expected := filter.Filters{
-		"resource1": []filter.Filter{
-			{Property: "prop1", Type: filter.Exact, Value: "value1"},
-			{Property: "prop2", Type: filter.Glob, Value: "value2"},
+		testResource1: []filter.Filter{
+			{Property: testProp1, Type: filter.Exact, Value: testValueOne},
+			{Property: testProp2, Type: filter.Glob, Value: testValueTwo},
 		},
-		"resource2": []filter.Filter{
-			{Property: "prop3", Type: filter.Regex, Value: "value3"},
+		testResource2: []filter.Filter{
+			{Property: testProp3, Type: filter.Regex, Value: testValueThree},
 		},
 	}
 
@@ -849,7 +879,7 @@ func TestFilter_EmptyType(t *testing.T) {
 
 func TestFilter_ValidateError(t *testing.T) {
 	filters := filter.Filters{
-		"resource1": []filter.Filter{
+		testResource1: []filter.Filter{
 			{
 				Property: "",
 				Type:     filter.Empty,

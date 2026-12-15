@@ -36,7 +36,7 @@ func Test_NukeFiltersBad(t *testing.T) {
 	}
 
 	n := New(testParameters, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	err := n.Run(context.TODO())
@@ -52,23 +52,23 @@ func Test_NukeFiltersMatch(t *testing.T) {
 		TestResourceType2: []filter.Filter{
 			{
 				Type:     filter.Exact,
-				Property: "test",
-				Value:    "testing",
+				Property: testName,
+				Value:    testValue,
 			},
 		},
 	}
 
 	n := New(testParameters, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		SecondResource: true,
 	}
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -91,29 +91,29 @@ func Test_NukeFiltersMatchGroups_Match(t *testing.T) {
 		TestResourceType2: []filter.Filter{
 			{
 				Type:     filter.Exact,
-				Property: "test",
-				Value:    "testing",
-				Group:    "group1",
+				Property: testName,
+				Value:    testValue,
+				Group:    testGroup1,
 			},
 			{
 				Type:     filter.Exact,
-				Property: "test2",
-				Value:    "testing",
-				Group:    "group2",
+				Property: testName2,
+				Value:    testValue,
+				Group:    testGroup2,
 			},
 		},
 	}
 
 	n := New(testParametersGroups, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		SecondResource: true,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -136,29 +136,29 @@ func Test_NukeFiltersMatchGroups_NoMatch(t *testing.T) {
 		TestResourceType2: []filter.Filter{
 			{
 				Type:     filter.Exact,
-				Property: "test",
-				Value:    "testing",
-				Group:    "group1",
+				Property: testName,
+				Value:    testValue,
+				Group:    testGroup1,
 			},
 			{
 				Type:     filter.Exact,
-				Property: "test2",
+				Property: testName2,
 				Value:    "testing!!!",
-				Group:    "group2",
+				Group:    testGroup2,
 			},
 		},
 	}
 
 	n := New(testParametersGroups, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		SecondResource: true,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -181,29 +181,29 @@ func Test_NukeFiltersMatchGroups_NoMatch_WithError(t *testing.T) {
 		TestResourceType2: []filter.Filter{
 			{
 				Type:     filter.Exact,
-				Property: "test",
-				Value:    "testing",
-				Group:    "group1",
+				Property: testName,
+				Value:    testValue,
+				Group:    testGroup1,
 			},
 			{
 				Type:     filter.Regex,
-				Property: "test2",
+				Property: testName2,
 				Value:    "^(testing$",
-				Group:    "group2",
+				Group:    testGroup2,
 			},
 		},
 	}
 
 	n := New(testParametersGroups, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		SecondResource: true,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -225,23 +225,23 @@ func Test_NukeFiltersMatchInverted(t *testing.T) {
 		TestResourceType2: []filter.Filter{
 			{
 				Type:     filter.Exact,
-				Property: "test",
-				Value:    "testing",
+				Property: testName,
+				Value:    testValue,
 				Invert:   true,
 			},
 		},
 	}
 
 	n := New(testParameters, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		SecondResource: true,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -264,22 +264,22 @@ func Test_Nuke_Filters_NoMatch(t *testing.T) {
 		TestResourceType: []filter.Filter{
 			{
 				Type:     filter.Exact,
-				Property: "test",
-				Value:    "testing",
+				Property: testName,
+				Value:    testValue,
 			},
 		},
 	}
 
 	n := New(testParameters, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		SecondResource: true,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType2},
 		Opts:          opts,
 	})
@@ -309,14 +309,14 @@ func Test_Nuke_Filters_ErrorCustomProps(t *testing.T) {
 	}
 
 	n := New(testParameters, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 	}
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{TestResourceType},
 		Opts:          opts,
 	})
@@ -350,20 +350,20 @@ func Test_Nuke_Filters_Extra(t *testing.T) {
 		TestResourceType2: []filter.Filter{
 			{
 				Type:     filter.Glob,
-				Property: "tag:aws:cloudformation:stack-name",
+				Property: testStackNameTag,
 				Value:    "StackSet-AWSControlTowerBP*",
 			},
 		},
 	}
 
 	n := New(testParameters, filters, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	i := &queue.Item{
 		Resource: &TestResourceFilter{
 			Props: types.Properties{
-				"tag:aws:cloudformation:stack-name": "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+				testStackNameTag: testStackSetName,
 			},
 		},
 		Type: TestResourceType2,
@@ -386,7 +386,7 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 			resources: []resource.Resource{
 				&TestResourceFilter{
 					Props: types.Properties{
-						"tag:aws:cloudformation:stack-name": "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+						testStackNameTag: testStackSetName,
 					},
 				},
 			},
@@ -394,8 +394,8 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 				TestResourceType2: []filter.Filter{
 					{
 						Type:     filter.Exact,
-						Property: "tag:aws:cloudformation:stack-name",
-						Value:    "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+						Property: testStackNameTag,
+						Value:    testStackSetName,
 					},
 				},
 			},
@@ -405,7 +405,7 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 			resources: []resource.Resource{
 				&TestResourceFilter{
 					Props: types.Properties{
-						"tag:aws:cloudformation:stack-name": "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+						testStackNameTag: testStackSetName,
 					},
 				},
 			},
@@ -413,15 +413,15 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 				filter.Global: []filter.Filter{
 					{
 						Type:     filter.Exact,
-						Property: "tag:aws:cloudformation:stack-name",
-						Value:    "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+						Property: testStackNameTag,
+						Value:    testStackSetName,
 					},
 				},
 				TestResourceType2: []filter.Filter{
 					{
 						Type:     filter.Exact,
 						Property: "tag:testing",
-						Value:    "test",
+						Value:    testName,
 					},
 				},
 			},
@@ -432,7 +432,7 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 			resources: []resource.Resource{
 				&TestResourceFilter{
 					Props: types.Properties{
-						"tag:aws:cloudformation:stack-name": "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+						testStackNameTag: testStackSetName,
 					},
 				},
 			},
@@ -440,8 +440,8 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 				TestResourceType2: []filter.Filter{
 					{
 						Type:     "invalid-filter",
-						Property: "tag:aws:cloudformation:stack-name",
-						Value:    "StackSet-AWSControlTowerBP-VPC-ACCOUNT-FACTORY-V1-c0bdd9c9-c338-4831-9c47-62443622c081",
+						Property: testStackNameTag,
+						Value:    testStackSetName,
 					},
 				},
 			},
@@ -451,7 +451,7 @@ func Test_Nuke_Filters_Filtered(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			n := New(testParameters, tc.filters, nil)
-			n.SetLogger(logrus.WithField("test", true))
+			n.SetLogger(logrus.WithField(testName, true))
 			n.SetRunSleep(time.Millisecond * 5)
 
 			for _, r := range tc.resources {

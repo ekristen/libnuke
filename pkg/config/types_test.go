@@ -21,17 +21,17 @@ func TestTypes_ResourceTypes(t *testing.T) {
 	}{
 		{
 			name:             "overlapping includes/targets",
-			includes:         []string{"test"},
-			targets:          []string{"test", "test2"},
-			wantIncludes:     []string{"test", "test2"},
+			includes:         []string{testValue},
+			targets:          []string{testValue, testValue2},
+			wantIncludes:     []string{testValue, testValue2},
 			wantAlternatives: nil,
 		},
 		{
 			name:             "overlapping alternatives/cloudcontrol",
-			alternatives:     []string{"test"},
-			cloudcontrol:     []string{"test", "test2"},
+			alternatives:     []string{testValue},
+			cloudcontrol:     []string{testValue, testValue2},
 			wantIncludes:     nil,
-			wantAlternatives: []string{"test", "test2"},
+			wantAlternatives: []string{testValue, testValue2},
 		},
 	}
 

@@ -13,6 +13,9 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+// defaultGroup is the group a filter belongs to when none is set.
+const defaultGroup = "default"
+
 type OpType string
 type Type string
 
@@ -128,6 +131,7 @@ func (f Filters) Append(f2 Filters) {
 }
 
 // Merge is an alias of Append for backwards compatibility
+//
 // Deprecated: use Append instead
 func (f Filters) Merge(f2 Filters) {
 	f.Append(f2)
@@ -308,7 +312,7 @@ func (f *Filter) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	if unmarshal(&value) == nil {
 		f.Type = Exact
 		f.Value = value
-		f.Group = "default"
+		f.Group = defaultGroup
 		return nil
 	}
 
@@ -320,7 +324,7 @@ func (f *Filter) UnmarshalYAML(unmarshal func(interface{}) error) error {
 	}
 
 	if m["group"] == nil {
-		f.Group = "default"
+		f.Group = defaultGroup
 	} else {
 		f.Group = m["group"].(string)
 	}
@@ -379,7 +383,7 @@ func NewExactFilter(value string) Filter {
 	return Filter{
 		Type:  Exact,
 		Value: value,
-		Group: "default",
+		Group: defaultGroup,
 	}
 }
 

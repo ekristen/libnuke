@@ -16,25 +16,25 @@ func TestSorted(t *testing.T) {
 			want:  "[]",
 		},
 		{
-			name: "one",
+			name: testOne,
 			input: map[string]string{
-				"one": "1",
+				testOne: "1",
 			},
 			want: `[one: "1"]`,
 		},
 		{
-			name: "two",
+			name: testTwo,
 			input: map[string]string{
-				"one": "1",
-				"two": "2",
+				testOne: "1",
+				testTwo: "2",
 			},
 			want: `[one: "1", two: "2"]`,
 		},
 		{
 			name: "out-of-order",
 			input: map[string]string{
-				"two": "2",
-				"one": "1",
+				testTwo: "2",
+				testOne: "1",
 			},
 			want: `[one: "1", two: "2"]`,
 		},

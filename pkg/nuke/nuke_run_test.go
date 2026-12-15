@@ -61,7 +61,7 @@ type TestResourceFailure struct{}
 func (r *TestResourceFailure) Remove(_ context.Context) error {
 	return fmt.Errorf("unable to remove")
 }
-func (r *TestResourceFailure) String() string { return "TestResourceFailure" }
+func (r *TestResourceFailure) String() string { return testResourceFailureName }
 
 type TestResourceFailureLister struct{}
 
@@ -78,18 +78,18 @@ func (l *TestResourceWaitLister) List(_ context.Context, o interface{}) ([]resou
 // Test_Nuke_Run_Simple tests a simple run with no dry run enabled so all resources are removed.
 func Test_Nuke_Run_Simple(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceSuccess",
+		Name:   testResourceSuccessName,
 		Lister: &TestResourceSuccessLister{},
 	})
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceSuccess"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceSuccessName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -108,7 +108,7 @@ func Test_Nuke_Run_Simple(t *testing.T) {
 // Test_Nuke_Run_ScanError tests a simple run with no dry run enabled so all resources are removed.
 func Test_Nuke_Run_ScanError(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Nanosecond)
@@ -116,13 +116,13 @@ func Test_Nuke_Run_ScanError(t *testing.T) {
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceSuccess",
+		Name:   testResourceSuccessName,
 		Lister: &TestResourceSuccessLister{},
 	})
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceSuccess"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceSuccessName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -137,7 +137,7 @@ func Test_Nuke_Run_ScanError(t *testing.T) {
 // Test_NukeRunSimpleWithFirstPromptError tests the first prompt throwing an error
 func Test_NukeRunSimpleWithFirstPromptError(t *testing.T) {
 	n := New(testParameters, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 	n.RegisterPrompt(func() error {
 		return fmt.Errorf("first prompt called")
@@ -152,7 +152,7 @@ func Test_NukeRunSimpleWithFirstPromptError(t *testing.T) {
 func Test_NukeRunSimpleWithSecondPromptError(t *testing.T) {
 	promptCalled := false
 	n := New(testParametersRemove, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 	n.RegisterPrompt(func() error {
 		if promptCalled {
@@ -166,13 +166,13 @@ func Test_NukeRunSimpleWithSecondPromptError(t *testing.T) {
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceSuccess",
+		Name:   testResourceSuccessName,
 		Lister: &TestResourceSuccessLister{},
 	})
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceSuccess"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceSuccessName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -188,18 +188,18 @@ func Test_NukeRunSimpleWithSecondPromptError(t *testing.T) {
 // Test_Nuke_Run_SimpleWithNoDryRun tests a simple run with no dry run enabled so all resources are removed.
 func Test_Nuke_Run_SimpleWithNoDryRun(t *testing.T) {
 	n := New(testParametersRemove, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceSuccess",
+		Name:   testResourceSuccessName,
 		Lister: &TestResourceSuccessLister{},
 	})
 
 	s, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceSuccess"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceSuccessName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -217,23 +217,23 @@ func Test_Nuke_Run_SimpleWithNoDryRun(t *testing.T) {
 // It also tests that a resource is successfully removed as well, to test the entire fail state.
 func Test_Nuke_Run_Failure(t *testing.T) {
 	n := New(testParametersRemove, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceSuccess",
+		Name:   testResourceSuccessName,
 		Lister: &TestResourceSuccessLister{},
 	})
 
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceFailure",
+		Name:   testResourceFailureName,
 		Lister: &TestResourceFailureLister{},
 	})
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceSuccess", "TestResourceFailure"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceSuccessName, testResourceFailureName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -259,18 +259,18 @@ var testParametersMaxWaitRetries = &Parameters{
 
 func Test_NukeRunWithMaxWaitRetries(t *testing.T) {
 	n := New(testParametersMaxWaitRetries, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceSuccess",
+		Name:   testResourceSuccessName,
 		Lister: &TestResourceWaitLister{},
 	})
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceSuccess"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceSuccessName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -296,7 +296,7 @@ type TestResourceAlpha struct {
 }
 
 func (r *TestResourceAlpha) Remove(_ context.Context) error { return nil }
-func (r *TestResourceAlpha) String() string                 { return "TestResourceAlpha" }
+func (r *TestResourceAlpha) String() string                 { return testResourceAlphaName }
 func (r *TestResourceAlpha) Filter() error {
 	if !r.FilterFail {
 		return nil
@@ -352,25 +352,25 @@ func TestNuke_RunWithWaitOnDependencies(t *testing.T) {
 		NoDryRun:           true,
 		WaitOnDependencies: true,
 	}, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceAlpha",
+		Name:   testResourceAlphaName,
 		Lister: &TestResourceAlphaLister{},
 	})
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceBeta",
+		Name:   testResourceBetaName,
 		Lister: &TestResourceAlphaLister{},
 		DependsOn: []string{
-			"TestResourceAlpha",
+			testResourceAlphaName,
 		},
 	})
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceAlpha", "TestResourceBeta"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceAlphaName, testResourceBetaName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -392,20 +392,20 @@ func TestNuke_RunWithHandleWaitFail(t *testing.T) {
 		NoDryRun:           true,
 		WaitOnDependencies: true,
 	}, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name: "TestResourceAlpha",
+		Name: testResourceAlphaName,
 		Lister: &TestResourceAlphaLister{
 			waitFail: true,
 		},
 	})
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceAlpha"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceAlphaName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -430,12 +430,12 @@ func TestNuke_RunNoResources(t *testing.T) {
 		NoDryRun:           true,
 		WaitOnDependencies: true,
 	}, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 
 	registry.ClearRegistry()
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{},
 		Opts:          nil,
 	})
@@ -458,20 +458,20 @@ func TestNuke_HandleWaitListError(t *testing.T) {
 		NoDryRun:           true,
 		WaitOnDependencies: true,
 	}, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name: "TestResourceAlpha",
+		Name: testResourceAlphaName,
 		Lister: &TestResourceAlphaLister{
 			failListOnWait: true,
 		},
 	})
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceAlpha"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceAlphaName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -504,18 +504,18 @@ func TestNuke_SecondFilterFail(t *testing.T) {
 		NoDryRun:           true,
 		WaitOnDependencies: true,
 	}, nil, nil)
-	n.SetLogger(logrus.WithField("test", true))
+	n.SetLogger(logrus.WithField(testName, true))
 	n.SetRunSleep(time.Millisecond * 5)
 
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResourceBeta",
+		Name:   testResourceBetaName,
 		Lister: &TestResourceBetaLister{},
 	})
 
 	newScanner, err := scanner.New(&scanner.Config{
-		Owner:         "Owner",
-		ResourceTypes: []string{"TestResourceBeta"},
+		Owner:         testOwner,
+		ResourceTypes: []string{testResourceBetaName},
 		Opts:          nil,
 	})
 	assert.NoError(t, err)
@@ -612,7 +612,7 @@ func TestNuke_RunWaitOnDependenciesOnlyDependentItems(t *testing.T) {
 			n.SetRunSleep(time.Millisecond * 5)
 
 			newScanner, err := scanner.New(&scanner.Config{
-				Owner:         "Owner",
+				Owner:         testOwner,
 				ResourceTypes: []string{testResourceDependentType},
 				Opts:          nil,
 			})
