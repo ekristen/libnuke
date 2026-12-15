@@ -11,6 +11,15 @@ import (
 	"github.com/ekristen/libnuke/pkg/types"
 )
 
+const (
+	testBlubber        = "blubber"
+	testEmpty          = "empty"
+	testTagNameBlubber = "[tag:name: \"blubber\"]"
+	testEmptyBrackets  = "[]"
+	testAlice          = "Alice"
+	testKey            = "key"
+)
+
 func TestPropertiesEquals(t *testing.T) {
 	cases := []struct {
 		p1, p2 types.Properties
@@ -32,8 +41,8 @@ func TestPropertiesEquals(t *testing.T) {
 			result: true,
 		},
 		{
-			p1:     types.NewProperties().Set("blub", "blubber"),
-			p2:     types.NewProperties().Set("blub", "blubber"),
+			p1:     types.NewProperties().Set("blub", testBlubber),
+			p2:     types.NewProperties().Set("blub", testBlubber),
 			result: true,
 		},
 		{
@@ -42,8 +51,8 @@ func TestPropertiesEquals(t *testing.T) {
 			result: false,
 		},
 		{
-			p1:     types.NewProperties().Set("bim", "baz").Set("blub", "blubber"),
-			p2:     types.NewProperties().Set("bim", "baz").Set("blub", "blubber"),
+			p1:     types.NewProperties().Set("bim", "baz").Set("blub", testBlubber),
+			p2:     types.NewProperties().Set("bim", "baz").Set("blub", testBlubber),
 			result: true,
 		},
 		{
@@ -93,14 +102,14 @@ func TestPropertiesSetGet(t *testing.T) {
 		{
 			name:  "string",
 			key:   ptr.String("name"),
-			value: "blubber",
-			want:  "blubber",
+			value: testBlubber,
+			want:  testBlubber,
 		},
 		{
 			name:  "string_ptr",
 			key:   ptr.String("name_string"),
-			value: ptr.String("blubber"),
-			want:  "blubber",
+			value: ptr.String(testBlubber),
+			want:  testBlubber,
 		},
 		{
 			name:  "int",
@@ -153,14 +162,14 @@ func TestPropertiesSetGet(t *testing.T) {
 		{
 			name:  "empty_key",
 			key:   ptr.String(""),
-			value: "empty",
-			want:  "empty",
+			value: testEmpty,
+			want:  testEmpty,
 		},
 		{
 			name:  "nil_key",
 			key:   nil,
-			value: "empty",
-			want:  "empty",
+			value: testEmpty,
+			want:  testEmpty,
 		},
 		{
 			name:  "nil_string",
@@ -209,14 +218,14 @@ func TestPropertiesSetTag(t *testing.T) {
 		{
 			name:  "string",
 			key:   ptr.String("name"),
-			value: "blubber",
-			want:  `[tag:name: "blubber"]`,
+			value: testBlubber,
+			want:  testTagNameBlubber,
 		},
 		{
 			name:  "string_ptr",
 			key:   ptr.String("name"),
-			value: ptr.String("blubber"),
-			want:  `[tag:name: "blubber"]`,
+			value: ptr.String(testBlubber),
+			want:  testTagNameBlubber,
 		},
 		{
 			name:  "int",
@@ -228,19 +237,19 @@ func TestPropertiesSetTag(t *testing.T) {
 			name:  "nil",
 			key:   ptr.String("nothing"),
 			value: nil,
-			want:  `[]`,
+			want:  testEmptyBrackets,
 		},
 		{
 			name:  "empty_key",
 			key:   ptr.String(""),
-			value: "empty",
-			want:  `[]`,
+			value: testEmpty,
+			want:  testEmptyBrackets,
 		},
 		{
 			name:  "nil_key",
 			key:   nil,
-			value: "empty",
-			want:  `[]`,
+			value: testEmpty,
+			want:  testEmptyBrackets,
 		},
 	}
 
@@ -267,11 +276,11 @@ func TestPropertiesSetTagWithPrefix(t *testing.T) {
 		want   string
 	}{
 		{
-			name:   "empty",
+			name:   testEmpty,
 			prefix: "",
 			key:    ptr.String("name"),
-			value:  "blubber",
-			want:   `[tag:name: "blubber"]`,
+			value:  testBlubber,
+			want:   testTagNameBlubber,
 		},
 		{
 			name:   "nonempty",
@@ -305,7 +314,7 @@ func TestPropertiesSetPropertiesWithPrefix(t *testing.T) {
 		want   string
 	}{
 		{
-			name:   "empty",
+			name:   testEmpty,
 			prefix: "",
 			key:    "OwnerID",
 			value:  ptr.String("123456789012"),
@@ -323,7 +332,7 @@ func TestPropertiesSetPropertiesWithPrefix(t *testing.T) {
 			prefix: "igw",
 			key:    "",
 			value:  ptr.String("123456789012"),
-			want:   "[]", // empty properties block
+			want:   testEmptyBrackets, // empty properties block
 		},
 	}
 
@@ -448,7 +457,7 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 		error bool
 	}{
 		{
-			name: "empty",
+			name: testEmpty,
 			s:    testStruct{},
 			want: types.NewProperties(),
 		},
@@ -466,18 +475,18 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 		},
 		{
 			name: "simple",
-			s:    testStruct{Name: "Alice", Age: 42},
-			want: types.NewProperties().Set("Age", 42).Set("Name", "Alice"),
+			s:    testStruct{Name: testAlice, Age: 42},
+			want: types.NewProperties().Set("Age", 42).Set("Name", testAlice),
 		},
 		{
 			name: "simple-pointer",
-			s:    &testStruct{Name: "Alice", Age: 42},
-			want: types.NewProperties().Set("Age", 42).Set("Name", "Alice"),
+			s:    &testStruct{Name: testAlice, Age: 42},
+			want: types.NewProperties().Set("Age", 42).Set("Name", testAlice),
 		},
 		{
 			name: "complex",
 			s: testStruct3{
-				Name: "Alice",
+				Name: testAlice,
 				Age:  &[]int{42}[0],
 				IQ:   &[]int64{100}[0],
 				Off:  &[]bool{true}[0],
@@ -486,7 +495,7 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 				},
 			},
 			want: types.NewProperties().
-				Set("Name", "Alice").
+				Set("Name", testAlice).
 				Set("Age", 42).
 				Set("IQ", 100).
 				SetTag(ptr.String("key1"), "value1"),
@@ -494,19 +503,19 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 		{
 			name: "tags-map",
 			s: testStruct2{
-				Name:   "Alice",
+				Name:   testAlice,
 				Region: ptr.String("us-west-2"),
-				Tags:   &map[string]string{"key": "value"},
+				Tags:   &map[string]string{testKey: "value"},
 			},
 			want: types.NewProperties().
-				Set("name", "Alice").
+				Set("name", testAlice).
 				Set("region", "us-west-2").
-				SetTagWithPrefix("awesome", &[]string{"key"}[0], "value"),
+				SetTagWithPrefix("awesome", &[]string{testKey}[0], "value"),
 		},
 		{
 			name: "tags-struct",
 			s: testStruct3{
-				Name: "Alice",
+				Name: testAlice,
 				Age:  &[]int{42}[0],
 				IQ:   &[]int64{100}[0],
 				On:   true,
@@ -515,7 +524,7 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 				},
 			},
 			want: types.NewProperties().
-				Set("Name", "Alice").
+				Set("Name", testAlice).
 				Set("Age", 42).
 				Set("IQ", 100).
 				Set("On", true).
@@ -524,7 +533,7 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 		{
 			name: "tags-struct-tag-key",
 			s: testStruct3a{
-				Name: "Alice",
+				Name: testAlice,
 				Age:  &[]int{42}[0],
 				IQ:   &[]int64{100}[0],
 				On:   true,
@@ -533,7 +542,7 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 				},
 			},
 			want: types.NewProperties().
-				Set("Name", "Alice").
+				Set("Name", testAlice).
 				Set("Age", 42).
 				Set("IQ", 100).
 				Set("On", true).
@@ -542,50 +551,50 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 		{
 			name: "tags-struct-tag-custom",
 			s: testStruct5a{
-				Name: "Alice",
+				Name: testAlice,
 				Tags: []*customKeyValue{
 					{Name: ptr.String("key1"), Result: ptr.String("value1")},
 				},
 			},
-			want: types.NewProperties().Set("Name", "Alice").SetTag(ptr.String("key1"), "value1"),
+			want: types.NewProperties().Set("Name", testAlice).SetTag(ptr.String("key1"), "value1"),
 		},
 		{
 			name: "tags-string-pointer",
 			s: testStruct5{
-				Name: "Alice",
-				Tags: map[string]*string{"key": ptr.String("value")},
+				Name: testAlice,
+				Tags: map[string]*string{testKey: ptr.String("value")},
 			},
-			want: types.NewProperties().Set("Name", "Alice").SetTag(ptr.String("key"), "value"),
+			want: types.NewProperties().Set("Name", testAlice).SetTag(ptr.String(testKey), "value"),
 		},
 		{
 			name: "tags-pointer-pointer",
 			s: testStruct6{
-				Name:       "Alice",
-				Tags:       map[*string]*string{ptr.String("key"): ptr.String("value")},
+				Name:       testAlice,
+				Tags:       map[*string]*string{ptr.String(testKey): ptr.String("value")},
 				unexported: "hidden",
 			},
-			want: types.NewProperties().Set("Name", "Alice").SetTag(ptr.String("key"), "value"),
+			want: types.NewProperties().Set("Name", testAlice).SetTag(ptr.String(testKey), "value"),
 		},
 		{
 			name: "labels-map-string-string",
 			s: testStruct7{
 				Name:   "Bob",
-				Labels: map[string]string{"key": "value"},
+				Labels: map[string]string{testKey: "value"},
 			},
-			want: types.NewProperties().SetTagPrefix("label").Set("Name", "Bob").SetTag(ptr.String("key"), "value"),
+			want: types.NewProperties().SetTagPrefix("label").Set("Name", "Bob").SetTag(ptr.String(testKey), "value"),
 		},
 		{
 			name: "struct-with-inline",
 			s: testStruct9{
-				TestStruct8: &TestStruct8{Name: "Alice"},
+				TestStruct8: &TestStruct8{Name: testAlice},
 				Region:      "us-west-2",
 			},
-			want: types.NewProperties().Set("Name", "Alice").Set("Region", "us-west-2"),
+			want: types.NewProperties().Set("Name", testAlice).Set("Region", "us-west-2"),
 		},
 		{
 			name: "struct-without-inline",
 			s: testStruct10{
-				TestStruct8: &TestStruct8{Name: "Alice"},
+				TestStruct8: &TestStruct8{Name: testAlice},
 				Region:      "us-west-2",
 			},
 			want: types.NewProperties().Set("Region", "us-west-2"),
@@ -593,24 +602,24 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 		{
 			name: "time",
 			s: testStruct11{
-				Name:        "Alice",
+				Name:        testAlice,
 				CreatedTime: time.Date(2021, 1, 5, 10, 12, 56, 3309, time.UTC),
 				DeletedTime: ptr.Time(time.Date(2023, 7, 15, 5, 32, 12, 4506, time.UTC)),
 			},
 			want: types.NewProperties().
-				Set("Name", "Alice").
+				Set("Name", testAlice).
 				Set("CreatedTime", "2021-01-05T10:12:56Z").
 				Set("DeletedTime", "2023-07-15T05:32:12Z"),
 		},
 		{
 			name: "time-with-prefix",
 			s: testStruct12{
-				Name:        "Alice",
+				Name:        testAlice,
 				CreatedTime: time.Date(2021, 1, 5, 10, 12, 56, 3309, time.UTC),
 				DeletedTime: ptr.Time(time.Date(2023, 7, 15, 5, 32, 12, 4506, time.UTC)),
 			},
 			want: types.NewProperties().
-				Set("Name", "Alice").
+				Set("Name", testAlice).
 				Set("created:CreatedTime", "2021-01-05T10:12:56Z").
 				Set("deleted:DeletedTime", "2023-07-15T05:32:12Z"),
 		},
@@ -630,7 +639,7 @@ func TestPropertiesSetFromStruct(t *testing.T) {
 func BenchmarkNewProperties(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		_ = types.NewProperties().
-			Set("Name", "Alice").
+			Set("Name", testAlice).
 			Set("Age", 42).
 			SetTag(ptr.String("key1"), "value1")
 	}
@@ -643,7 +652,7 @@ func BenchmarkNewPropertiesFromStruct_Simple(b *testing.B) {
 	}
 
 	for i := 0; i < b.N; i++ {
-		_ = types.NewPropertiesFromStruct(testStruct{Name: "Alice", Age: 42})
+		_ = types.NewPropertiesFromStruct(testStruct{Name: testAlice, Age: 42})
 	}
 }
 
@@ -661,7 +670,7 @@ func BenchmarkNewPropertiesFromStruct_Complex(b *testing.B) {
 
 	for i := 0; i < b.N; i++ {
 		_ = types.NewPropertiesFromStruct(testStruct{
-			Name: "Alice",
+			Name: testAlice,
 			Age:  &[]int{42}[0],
 			Tags: []*keyValue{
 				{Key: ptr.String("key1"), Value: ptr.String("value1")},
@@ -684,7 +693,7 @@ func BenchmarkNewPropertiesFromStruct_Complex2(b *testing.B) {
 
 	for i := 0; i < b.N; i++ {
 		_ = types.NewPropertiesFromStruct(testStruct{
-			Name: "Alice",
+			Name: testAlice,
 			Age:  &[]int{42}[0],
 			Tags: []*keyValue{
 				{TagKey: ptr.String("key1"), TagValue: ptr.String("value1")},

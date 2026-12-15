@@ -15,6 +15,18 @@ import (
 	"github.com/ekristen/libnuke/pkg/unique"
 )
 
+const (
+	testID            = "test"
+	testReason        = "brand new"
+	testResourceType  = "TestResource"
+	testStateWaiting  = "waiting"
+	testStateFailed   = "failed"
+	testStateFinished = "finished"
+	testRegion        = "us-east-1"
+	testID1           = "id-1"
+	testEnv           = "prod"
+)
+
 func init() {
 	logrus.SetLevel(logrus.TraceLevel)
 }
@@ -44,31 +56,31 @@ func (r TestItemResource2) Remove(_ context.Context) error {
 type TestItemResourceLister struct{}
 
 func (l *TestItemResourceLister) List(_ context.Context, o interface{}) ([]resource.Resource, error) {
-	return []resource.Resource{&TestItemResource{id: "test"}}, nil
+	return []resource.Resource{&TestItemResource{id: testID}}, nil
 }
 
 var testItem = Item{
-	Resource: &TestItemResource{id: "test"},
+	Resource: &TestItemResource{id: testID},
 	State:    ItemStateNew,
-	Reason:   "brand new",
-	Type:     "TestResource",
+	Reason:   testReason,
+	Type:     testResourceType,
 }
 
 var testItem2 = Item{
 	Resource: &TestItemResource2{},
 	State:    ItemStateNew,
-	Reason:   "brand new",
+	Reason:   testReason,
 }
 
 func Test_Item(t *testing.T) {
 	i := testItem
 
 	assert.Equal(t, ItemStateNew, i.GetState())
-	assert.Equal(t, "brand new", i.GetReason())
+	assert.Equal(t, testReason, i.GetReason())
 
 	propVal, err := i.GetProperty("name")
 	assert.NoError(t, err)
-	assert.Equal(t, "test", propVal)
+	assert.Equal(t, testID, propVal)
 
 	assert.True(t, i.Equals(i.Resource))
 	assert.False(t, i.Equals(testItem2.Resource))
@@ -77,7 +89,7 @@ func Test_Item(t *testing.T) {
 func Test_ItemList(t *testing.T) {
 	registry.ClearRegistry()
 	registry.Register(&registry.Registration{
-		Name:   "TestResource",
+		Name:   testResourceType,
 		Lister: &TestItemResourceLister{},
 	})
 
@@ -91,7 +103,7 @@ func Test_Item_LegacyStringer(t *testing.T) {
 	i := testItem
 	val, err := i.GetProperty("")
 	assert.NoError(t, err)
-	assert.Equal(t, "test", val)
+	assert.Equal(t, testID, val)
 }
 
 func Test_Item_LegacyStringer_NoSupport(t *testing.T) {
@@ -131,11 +143,11 @@ func Test_ItemState_Stringer(t *testing.T) {
 		},
 		{
 			state: ItemStateWaiting,
-			want:  "waiting",
+			want:  testStateWaiting,
 		},
 		{
 			state: ItemStateFailed,
-			want:  "failed",
+			want:  testStateFailed,
 		},
 		{
 			state: ItemStateFiltered,
@@ -143,7 +155,7 @@ func Test_ItemState_Stringer(t *testing.T) {
 		},
 		{
 			state: ItemStateFinished,
-			want:  "finished",
+			want:  testStateFinished,
 		},
 		{
 			state: ItemStateHold,
@@ -187,14 +199,14 @@ func Test_ItemPrint(t *testing.T) {
 			want:  "waiting on dependencies (brand new)",
 		},
 		{
-			name:  "waiting",
+			name:  testStateWaiting,
 			state: ItemStateWaiting,
-			want:  "waiting",
+			want:  testStateWaiting,
 		},
 		{
-			name:  "failed",
+			name:  testStateFailed,
 			state: ItemStateFailed,
-			want:  "failed",
+			want:  testStateFailed,
 		},
 		{
 			name:  "filtered",
@@ -202,9 +214,9 @@ func Test_ItemPrint(t *testing.T) {
 			want:  "varies",
 		},
 		{
-			name:  "finished",
+			name:  testStateFinished,
 			state: ItemStateFinished,
-			want:  "finished",
+			want:  testStateFinished,
 		},
 		{
 			name:  "hold",
@@ -220,8 +232,8 @@ func Test_ItemPrint(t *testing.T) {
 					id: fmt.Sprintf("test%d", i),
 				},
 				State: tc.state,
-				Type:  "TestResource",
-				Owner: "us-east-1",
+				Type:  testResourceType,
+				Owner: testRegion,
 			}
 			i.Print()
 		})
@@ -236,15 +248,15 @@ func (r *TestItemResourceProperties) Remove(_ context.Context) error {
 	return nil
 }
 func (r *TestItemResourceProperties) Properties() types.Properties {
-	return types.NewProperties().Set("test", "testing")
+	return types.NewProperties().Set(testID, "testing")
 }
 
 func Test_ItemEqualProperties(t *testing.T) {
 	i := &Item{
 		Resource: &TestItemResourceProperties{},
 		State:    ItemStateNew,
-		Reason:   "brand new",
-		Type:     "TestResource",
+		Reason:   testReason,
+		Type:     testResourceType,
 	}
 
 	assert.True(t, i.Equals(i.Resource))
@@ -258,22 +270,22 @@ func (r *TestItemResourceStringer) Remove(_ context.Context) error {
 	return nil
 }
 func (r *TestItemResourceStringer) String() string {
-	return "test"
+	return testID
 }
 
 func Test_ItemEqualStringer(t *testing.T) {
 	i := &Item{
 		Resource: &TestItemResourceStringer{},
 		State:    ItemStateNew,
-		Reason:   "brand new",
-		Type:     "TestResource",
+		Reason:   testReason,
+		Type:     testResourceType,
 	}
 
 	ni := &Item{
 		Resource: &TestItemResourceNothing{},
 		State:    ItemStateNew,
-		Reason:   "brand new",
-		Type:     "TestResource",
+		Reason:   testReason,
+		Type:     testResourceType,
 	}
 
 	assert.True(t, i.Equals(i.Resource))
@@ -331,8 +343,8 @@ func Test_ItemEqualNothing(t *testing.T) {
 	i := &Item{
 		Resource: &TestItemResourceNothing{},
 		State:    ItemStateNew,
-		Reason:   "brand new",
-		Type:     "TestResource",
+		Reason:   testReason,
+		Type:     testResourceType,
 	}
 
 	assert.False(t, i.Equals(i.Resource))
@@ -357,8 +369,8 @@ func Test_ItemRevenant(t *testing.T) {
 			Props: types.NewProperties().Set("CreatedAt", time.Now().UTC()),
 		},
 		State:  ItemStateNew,
-		Reason: "brand new",
-		Type:   "TestResource",
+		Reason: testReason,
+		Type:   testResourceType,
 	}
 
 	j := &Item{
@@ -366,8 +378,8 @@ func Test_ItemRevenant(t *testing.T) {
 			Props: types.NewProperties().Set("CreatedAt", time.Now().UTC().Add(4*time.Minute)),
 		},
 		State:  ItemStateNew,
-		Reason: "brand new",
-		Type:   "TestResource",
+		Reason: testReason,
+		Type:   testResourceType,
 	}
 
 	assert.False(t, j.Equals(i.Resource))
@@ -395,7 +407,7 @@ func (h *TestGlobalHook) Fire(e *logrus.Entry) error {
 type TestItemResourceLogger struct{}
 
 func (r *TestItemResourceLogger) String() string {
-	return "test"
+	return testID
 }
 
 func (r *TestItemResourceLogger) Remove(_ context.Context) error {
@@ -406,9 +418,9 @@ func Test_ItemLoggerDefault(t *testing.T) {
 	i := &Item{
 		Resource: &TestItemResourceLogger{},
 		State:    ItemStateNew,
-		Reason:   "brand new",
-		Type:     "TestResource",
-		Owner:    "us-east-1",
+		Reason:   testReason,
+		Type:     testResourceType,
+		Owner:    testRegion,
 	}
 
 	i.Print()
@@ -425,8 +437,8 @@ func Test_ItemLoggerCustom(t *testing.T) {
 		t: t,
 		tf: func(t *testing.T, e *logrus.Entry) {
 			hookCalled = true
-			assert.Equal(t, "us-east-1", e.Data["owner"])
-			assert.Equal(t, "TestResource", e.Data["type"])
+			assert.Equal(t, testRegion, e.Data["owner"])
+			assert.Equal(t, testResourceType, e.Data["type"])
 			assert.Equal(t, 0, e.Data["state_code"])
 			assert.Equal(t, "would remove", e.Message)
 		},
@@ -435,9 +447,9 @@ func Test_ItemLoggerCustom(t *testing.T) {
 	i := &Item{
 		Resource: &TestItemResourceLogger{},
 		State:    ItemStateNew,
-		Reason:   "brand new",
-		Type:     "TestResource",
-		Owner:    "us-east-1",
+		Reason:   testReason,
+		Type:     testResourceType,
+		Owner:    testRegion,
 		Logger:   logger,
 	}
 
@@ -483,8 +495,8 @@ func (r *BenchmarkResourceThree) Remove(_ context.Context) error { return nil }
 
 func BenchmarkItemEquals(b *testing.B) {
 	// 1 field uniqueKey
-	r1 := &BenchmarkResourceOne{ID: "id-1"}
-	r2 := &BenchmarkResourceOne{ID: "id-1"}
+	r1 := &BenchmarkResourceOne{ID: testID1}
+	r2 := &BenchmarkResourceOne{ID: testID1}
 	r3 := &BenchmarkResourceOne{ID: "id-2"}
 	item1 := &Item{Resource: r1}
 
@@ -500,9 +512,9 @@ func BenchmarkItemEquals(b *testing.B) {
 	})
 
 	// 2 fields uniqueKey
-	r4 := &BenchmarkResourceTwo{ID: "id-1", Env: "prod"}
-	r5 := &BenchmarkResourceTwo{ID: "id-1", Env: "prod"}
-	r6 := &BenchmarkResourceTwo{ID: "id-1", Env: "dev"}
+	r4 := &BenchmarkResourceTwo{ID: testID1, Env: testEnv}
+	r5 := &BenchmarkResourceTwo{ID: testID1, Env: testEnv}
+	r6 := &BenchmarkResourceTwo{ID: testID1, Env: "dev"}
 	item2 := &Item{Resource: r4}
 
 	b.Run("Equals_TwoField_Same", func(b *testing.B) {
@@ -517,9 +529,9 @@ func BenchmarkItemEquals(b *testing.B) {
 	})
 
 	// 3 fields uniqueKey
-	r7 := &BenchmarkResourceThree{ID: "id-1", Env: "prod", Zone: "us-east-1a"}
-	r8 := &BenchmarkResourceThree{ID: "id-1", Env: "prod", Zone: "us-east-1a"}
-	r9 := &BenchmarkResourceThree{ID: "id-1", Env: "prod", Zone: "us-east-1b"}
+	r7 := &BenchmarkResourceThree{ID: testID1, Env: testEnv, Zone: "us-east-1a"}
+	r8 := &BenchmarkResourceThree{ID: testID1, Env: testEnv, Zone: "us-east-1a"}
+	r9 := &BenchmarkResourceThree{ID: testID1, Env: testEnv, Zone: "us-east-1b"}
 	item3 := &Item{Resource: r7}
 
 	b.Run("Equals_ThreeField_Same", func(b *testing.B) {

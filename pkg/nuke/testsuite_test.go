@@ -36,14 +36,14 @@ var (
 	TestResourceType         = "testResourceType"
 	TestResourceRegistration = &registry.Registration{
 		Name:   TestResourceType,
-		Scope:  "account",
+		Scope:  testAccountScope,
 		Lister: &TestResourceLister{},
 	}
 
 	TestResourceType2         = "testResourceType2"
 	TestResourceRegistration2 = &registry.Registration{
 		Name:   TestResourceType2,
-		Scope:  "account",
+		Scope:  testAccountScope,
 		Lister: &TestResourceLister{},
 		DependsOn: []string{
 			TestResourceType,
@@ -151,7 +151,7 @@ func (r *TestResource2) Remove(_ context.Context) error {
 
 func (r *TestResource2) Properties() types.Properties {
 	props := types.NewProperties()
-	props.Set("test", "testing")
-	props.Set("test2", "testing")
+	props.Set(testName, testValue)
+	props.Set(testName2, testValue)
 	return props
 }

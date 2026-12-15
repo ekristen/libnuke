@@ -6,10 +6,25 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	testResourceA    = "ResourceA"
+	testServiceA1    = "ServiceA1"
+	testAlternativeA = "AlternativeA"
+	testAlternativeC = "AlternativeC"
+	testAlternativeE = "AlternativeE"
+	testResourceB    = "ResourceB"
+	testResourceC    = "ResourceC"
+	testResourceD    = "ResourceD"
+	testResourceE    = "ResourceE"
+	testResourceF    = "ResourceF"
+	testServiceA2    = "ServiceA2"
+	testServiceA3    = "ServiceA3"
+)
+
 var emptyCollection []Collection
 var emptyMapping = map[string]string{}
-var baseCollection = Collection{"ResourceA", "ResourceB", "ResourceC", "ResourceD", "ResourceE", "ResourceF"}
-var baseGlobCollection = Collection{"ServiceA1", "ServiceA2", "ServiceA3",
+var baseCollection = Collection{testResourceA, testResourceB, testResourceC, testResourceD, testResourceE, testResourceF}
+var baseGlobCollection = Collection{testServiceA1, testServiceA2, testServiceA3,
 	"ServiceB1", "ServiceB2", "ServiceB3", "ServiceC1", "ServiceC2", "ServiceC3"}
 
 func TestResolveResourceTypes(t *testing.T) {
@@ -43,52 +58,52 @@ func TestResolveResourceTypes(t *testing.T) {
 		{
 			name:         "includes",
 			base:         baseCollection,
-			includes:     []Collection{{"ResourceA", "ResourceB", "ResourceC"}},
+			includes:     []Collection{{testResourceA, testResourceB, testResourceC}},
 			excludes:     emptyCollection,
 			alternatives: emptyCollection,
 			mapping:      emptyMapping,
-			expected:     Collection{"ResourceA", "ResourceB", "ResourceC"},
+			expected:     Collection{testResourceA, testResourceB, testResourceC},
 		},
 		{
 			name:         "excludes",
 			base:         baseCollection,
 			includes:     emptyCollection,
-			excludes:     []Collection{{"ResourceA", "ResourceB", "ResourceC"}},
+			excludes:     []Collection{{testResourceA, testResourceB, testResourceC}},
 			alternatives: emptyCollection,
 			mapping:      emptyMapping,
-			expected:     Collection{"ResourceD", "ResourceE", "ResourceF"},
+			expected:     Collection{testResourceD, testResourceE, testResourceF},
 		},
 		{
 			name: "alternatives",
 			base: Collection{
-				"ResourceA",
-				"ResourceB",
-				"ResourceC",
-				"ResourceD",
-				"ResourceE",
-				"ResourceF",
-				"AlternativeA",
-				"AlternativeC",
-				"AlternativeE",
+				testResourceA,
+				testResourceB,
+				testResourceC,
+				testResourceD,
+				testResourceE,
+				testResourceF,
+				testAlternativeA,
+				testAlternativeC,
+				testAlternativeE,
 			},
 			includes:     emptyCollection,
 			excludes:     emptyCollection,
-			alternatives: []Collection{{"AlternativeA", "AlternativeC", "AlternativeE"}},
+			alternatives: []Collection{{testAlternativeA, testAlternativeC, testAlternativeE}},
 			mapping: map[string]string{
-				"AlternativeA": "ResourceA",
-				"AlternativeC": "ResourceC",
-				"AlternativeE": "ResourceE",
+				testAlternativeA: testResourceA,
+				testAlternativeC: testResourceC,
+				testAlternativeE: testResourceE,
 			},
-			expected: Collection{"ResourceB", "ResourceD", "ResourceF", "AlternativeA", "AlternativeC", "AlternativeE"},
+			expected: Collection{testResourceB, testResourceD, testResourceF, testAlternativeA, testAlternativeC, testAlternativeE},
 		},
 		{
 			name: "includes and excludes",
 			base: baseCollection,
 			includes: []Collection{
-				{"ResourceA", "ResourceB", "ResourceC"},
+				{testResourceA, testResourceB, testResourceC},
 			},
 			excludes: []Collection{
-				{"ResourceA", "ResourceB", "ResourceC"},
+				{testResourceA, testResourceB, testResourceC},
 			},
 			alternatives: emptyCollection,
 			mapping:      emptyMapping,
@@ -99,17 +114,17 @@ func TestResolveResourceTypes(t *testing.T) {
 			base:     baseCollection,
 			includes: emptyCollection,
 			excludes: []Collection{
-				{"ResourceB", "ResourceC"},
+				{testResourceB, testResourceC},
 			},
 			alternatives: []Collection{
-				{"AlternativeA", "AlternativeC", "AlternativeE"},
+				{testAlternativeA, testAlternativeC, testAlternativeE},
 			},
 			mapping: map[string]string{
-				"AlternativeA": "ResourceA",
-				"AlternativeC": "ResourceC",
-				"AlternativeE": "ResourceE",
+				testAlternativeA: testResourceA,
+				testAlternativeC: testResourceC,
+				testAlternativeE: testResourceE,
 			},
-			expected: Collection{"ResourceD", "ResourceF", "AlternativeA", "AlternativeC", "AlternativeE"},
+			expected: Collection{testResourceD, testResourceF, testAlternativeA, testAlternativeC, testAlternativeE},
 		},
 		{
 			name:     "includes and excludes with globs",
@@ -118,7 +133,7 @@ func TestResolveResourceTypes(t *testing.T) {
 			excludes: []Collection{
 				{"ServiceB*"},
 			},
-			expected: Collection{"ServiceA1", "ServiceA2", "ServiceA3", "ServiceC1", "ServiceC2", "ServiceC3"},
+			expected: Collection{testServiceA1, testServiceA2, testServiceA3, "ServiceC1", "ServiceC2", "ServiceC3"},
 		},
 		{
 			name: "excludes and includes with globs",
@@ -127,9 +142,9 @@ func TestResolveResourceTypes(t *testing.T) {
 				{"ServiceA*"},
 			},
 			excludes: []Collection{
-				{"ServiceA2", "ServiceA3"},
+				{testServiceA2, testServiceA3},
 			},
-			expected: Collection{"ServiceA1"},
+			expected: Collection{testServiceA1},
 		},
 		{
 			name: "excludes and includes with globs variant",
@@ -138,9 +153,9 @@ func TestResolveResourceTypes(t *testing.T) {
 				{"ServiceA*", "ServiceB*"},
 			},
 			excludes: []Collection{
-				{"ServiceA2", "ServiceA3", "ServiceB2", "ServiceB3"},
+				{testServiceA2, testServiceA3, "ServiceB2", "ServiceB3"},
 			},
-			expected: Collection{"ServiceA1", "ServiceB1"},
+			expected: Collection{testServiceA1, "ServiceB1"},
 		},
 	}
 

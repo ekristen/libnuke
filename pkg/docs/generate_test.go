@@ -6,6 +6,11 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	testPropName     = "Name"
+	testPropNameDesc = "The name of the resource"
+)
+
 func TestGenerateProperties(t *testing.T) {
 	type TestResource1 struct {
 		Name   string            `description:"The name of the resource"`
@@ -42,9 +47,9 @@ func TestGenerateProperties(t *testing.T) {
 			name: "TestResource1",
 			in:   TestResource1{},
 			want: map[string]string{
-				"Name":      "The name of the resource",
-				"Region":    "The region in which the resource resides",
-				"vpc:VpcID": "The VPC ID of the resource",
+				testPropName: testPropNameDesc,
+				"Region":     "The region in which the resource resides",
+				"vpc:VpcID":  "The VPC ID of the resource",
 				"tag:<key>:": "This resource has tags with property `Tags`. These are key/value pairs that are\n\t" +
 					"added as their own property with the prefix of `tag:` (e.g. [tag:example: \"value\"]) ",
 			},
@@ -53,8 +58,8 @@ func TestGenerateProperties(t *testing.T) {
 			name: "TestResource2",
 			in:   TestResource2{},
 			want: map[string]string{
-				"Name":   "The name of the resource",
-				"Region": "The region in which the resource resides",
+				testPropName: testPropNameDesc,
+				"Region":     "The region in which the resource resides",
 				"tag:ee:<key>:": "This resource has tags with property `Tags`. These are key/value pairs that are\n\t" +
 					"added as their own property with the prefix of `tag:ee:" +
 					"` (e.g. [tag:ee:example: \"value\"]) ",
@@ -64,16 +69,16 @@ func TestGenerateProperties(t *testing.T) {
 			name: "TestResource3",
 			in:   TestResource3{},
 			want: map[string]string{
-				"Name":  "The name of the resource",
-				"Delta": "A property rename",
+				testPropName: testPropNameDesc,
+				"Delta":      "A property rename",
 			},
 		},
 		{
 			name: "PointerTestResource3",
 			in:   &TestResource3{},
 			want: map[string]string{
-				"Name":  "The name of the resource",
-				"Delta": "A property rename",
+				testPropName: testPropNameDesc,
+				"Delta":      "A property rename",
 			},
 		},
 		{

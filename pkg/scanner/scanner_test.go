@@ -13,6 +13,11 @@ import (
 	"github.com/ekristen/libnuke/pkg/registry"
 )
 
+const (
+	testValue = "testing"
+	testOwner = "Owner"
+)
+
 func Test_NewScannerWithoutOwner(t *testing.T) {
 	scanner, err := New(&Config{})
 	assert.Error(t, err)
@@ -24,7 +29,7 @@ func Test_NewScannerWithMorphOpts(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 	}
 
 	morphOpts := func(o interface{}, resourceType string) interface{} {
@@ -34,7 +39,7 @@ func Test_NewScannerWithMorphOpts(t *testing.T) {
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		Opts:          opts,
 	})
@@ -50,7 +55,7 @@ func Test_NewScannerWithMorphOpts(t *testing.T) {
 	assert.Len(t, scanner.Items, 1)
 
 	for item := range scanner.Items {
-		assert.Equal(t, "testing", item.Opts.(TestOpts).SessionOne)
+		assert.Equal(t, testValue, item.Opts.(TestOpts).SessionOne)
 		assert.Equal(t, "testing-testResourceType", item.Opts.(TestOpts).SessionTwo)
 		assert.Equal(t, "OwnerModded", item.Owner)
 	}
@@ -61,7 +66,7 @@ func Test_NewScannerWithDuplicateMorphOpts(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 	}
 
 	morphOpts := func(o interface{}, resourceType string) interface{} {
@@ -71,7 +76,7 @@ func Test_NewScannerWithDuplicateMorphOpts(t *testing.T) {
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		Opts:          opts,
 	})
@@ -103,12 +108,12 @@ func Test_NewScannerWithResourceListerError(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 		ThrowError: true,
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		Opts:          opts,
 	})
@@ -140,12 +145,12 @@ func Test_NewScannerWithInvalidResourceListerError(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 		ThrowError: true,
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{"does-not-exist"},
 		Opts:          opts,
 	})
@@ -179,12 +184,12 @@ func Test_NewScannerWithResourceListerErrorSkip(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne:     "testing",
+		SessionOne:     testValue,
 		ThrowSkipError: true,
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		Opts:          opts,
 	})
@@ -218,12 +223,12 @@ func Test_NewScannerWithResourceListerErrorUnknownEndpoint(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne:         "testing",
+		SessionOne:         testValue,
 		ThrowEndpointError: true,
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		Opts:          opts,
 	})
@@ -310,12 +315,12 @@ func Test_NewScannerWithResourceListerPanic(t *testing.T) {
 	registry.Register(testResourceRegistration)
 
 	opts := TestOpts{
-		SessionOne: "testing",
+		SessionOne: testValue,
 		Panic:      true,
 	}
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		Opts:          opts,
 	})
@@ -368,11 +373,11 @@ func Test_ScannerQueueFull(t *testing.T) {
 	defer logrus.StandardLogger().ReplaceHooks(make(logrus.LevelHooks))
 
 	scanner, err := New(&Config{
-		Owner:         "Owner",
+		Owner:         testOwner,
 		ResourceTypes: []string{testResourceType},
 		QueueSize:     1, // Small queue to force full
 		Opts: TestOpts{
-			SessionOne: "testing",
+			SessionOne: testValue,
 		},
 	})
 	assert.NoError(t, err)
