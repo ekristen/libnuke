@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand"
+	"strings"
 	"testing"
 	"time"
 
@@ -524,4 +525,115 @@ func TestNuke_SecondFilterFail(t *testing.T) {
 
 	runErr := n.Run(context.TODO())
 	assert.NoError(t, runErr)
+}
+
+const testResourceDependentType = "TestResourceDependent"
+
+// TestResourceDependent is removed once and is no longer listed after that.
+type TestResourceDependent struct {
+	removed *int
+}
+
+func (r *TestResourceDependent) Remove(_ context.Context) error {
+	*r.removed++
+	return nil
+}
+func (r *TestResourceDependent) String() string { return testResourceDependentType }
+
+type TestResourceDependentLister struct {
+	removed *int
+}
+
+func (l *TestResourceDependentLister) List(_ context.Context, _ interface{}) ([]resource.Resource, error) {
+	if *l.removed > 0 {
+		return []resource.Resource{}, nil
+	}
+	return []resource.Resource{&TestResourceDependent{removed: l.removed}}, nil
+}
+
+// TestNuke_RunWaitOnDependenciesOnlyDependentItems covers a run where every nukeable item belongs to a type with
+// DependsOn, so every item is scanned into ItemStateNewDependency. Run must not treat that as nothing to delete.
+func TestNuke_RunWaitOnDependenciesOnlyDependentItems(t *testing.T) {
+	cases := []struct {
+		name            string
+		noDryRun        bool
+		wantRemoved     int
+		wantFinished    int
+		wantDependency  int
+		wantLogContains string
+	}{
+		{
+			name:            "no-dry-run",
+			noDryRun:        true,
+			wantRemoved:     1,
+			wantFinished:    1,
+			wantDependency:  0,
+			wantLogContains: "Nuke complete",
+		},
+		{
+			name:            "dry-run",
+			noDryRun:        false,
+			wantRemoved:     0,
+			wantFinished:    0,
+			wantDependency:  1,
+			wantLogContains: "The above resources would be deleted",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			removed := 0
+
+			registry.ClearRegistry()
+			registry.Register(&registry.Registration{
+				Name:      testResourceDependentType,
+				Lister:    &TestResourceDependentLister{removed: &removed},
+				// Deliberately unregistered: there is never anything to wait on, so removal can proceed.
+				DependsOn: []string{"TestResourceNotPresent"},
+			})
+
+			var messages []string
+			logger := logrus.New()
+			logger.AddHook(&TestGlobalHook{
+				t: t,
+				tf: func(_ *testing.T, e *logrus.Entry) {
+					messages = append(messages, e.Message)
+				},
+			})
+
+			n := New(&Parameters{
+				Force:              true,
+				ForceSleep:         3,
+				Quiet:              true,
+				NoDryRun:           tc.noDryRun,
+				WaitOnDependencies: true,
+			}, nil, nil)
+			n.SetLogger(logrus.NewEntry(logger))
+			n.SetRunSleep(time.Millisecond * 5)
+
+			newScanner, err := scanner.New(&scanner.Config{
+				Owner:         "Owner",
+				ResourceTypes: []string{testResourceDependentType},
+				Opts:          nil,
+			})
+			assert.NoError(t, err)
+			assert.NoError(t, n.RegisterScanner(testScope, newScanner))
+
+			assert.NoError(t, n.Run(context.TODO()))
+
+			assert.Equal(t, tc.wantRemoved, removed)
+			assert.Equal(t, tc.wantFinished, n.Queue.Count(queue.ItemStateFinished))
+			assert.Equal(t, tc.wantDependency, n.Queue.Count(queue.ItemStateNewDependency))
+			assert.NotContains(t, messages, "No resource to delete.")
+
+			found := false
+			for _, m := range messages {
+				if strings.Contains(m, tc.wantLogContains) {
+					found = true
+					break
+				}
+			}
+			assert.True(t, found, "expected a log message containing %q", tc.wantLogContains)
+		})
+	}
 }
