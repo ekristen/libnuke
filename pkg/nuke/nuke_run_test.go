@@ -586,8 +586,8 @@ func TestNuke_RunWaitOnDependenciesOnlyDependentItems(t *testing.T) {
 
 			registry.ClearRegistry()
 			registry.Register(&registry.Registration{
-				Name:      testResourceDependentType,
-				Lister:    &TestResourceDependentLister{removed: &removed},
+				Name:   testResourceDependentType,
+				Lister: &TestResourceDependentLister{removed: &removed},
 				// Deliberately unregistered: there is never anything to wait on, so removal can proceed.
 				DependsOn: []string{"TestResourceNotPresent"},
 			})
